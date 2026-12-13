@@ -316,7 +316,20 @@ export class Transport {
     if (ready) pending.push(ready)
     for (const { clip } of this.index.at(frame)) {
       if (clip.kind !== 'video' && clip.kind !== 'audio') continue
-      if (this.audio?.canSchedule(clip, this.assets, rate)) continue
+      if (this.audio?.canSchedule(clip, this.assets, rate)) {
+        const asset = this.assets.get(clip.assetId!)!
+        // A cold or unsupported decoder may fall back to streaming. Prime
+        // that player at the trim before advancing the clock, too.
+        if (ready) {
+          pending.push(
+            ready.then(() => {
+              if (epoch === this.epoch && !this.audio?.decoded(asset)) return this.prime(clip, frame)
+            }),
+          )
+          continue
+        }
+        if (this.audio.decoded(asset)) continue
+      }
       const primed = this.prime(clip, frame)
       if (primed) pending.push(primed)
     }

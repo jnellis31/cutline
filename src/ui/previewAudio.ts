@@ -82,6 +82,10 @@ export class PreviewAudio {
     return !!asset && !this.unavailable.has(asset.proxy ?? asset.file)
   }
 
+  decoded(asset: Asset) {
+    return this.buffers.has(asset.proxy ?? asset.file)
+  }
+
   private load(asset: Asset) {
     const file = asset.proxy ?? asset.file
     if (this.unavailable.has(file) || this.buffers.has(file)) return
@@ -133,7 +137,7 @@ export class PreviewAudio {
       pending.push(new Promise((resolve) => window.setTimeout(resolve, warmup)))
     if (pending.length) {
       return new Promise<void>((resolve) => {
-        const timer = window.setTimeout(resolve, 450)
+        const timer = window.setTimeout(resolve, 1000)
         void Promise.all(pending).then(() => {
           clearTimeout(timer)
           resolve()

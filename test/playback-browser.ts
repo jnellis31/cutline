@@ -176,6 +176,37 @@ export async function run() {
     player.set({ rate: 1 })
     await until(() => player.diagnostics.read().buffered === 1, 'Did not return to scheduled playback')
     check(!player.state.error, player.state.error)
+    player.pause()
+
+    // Hold the buffer request past its deadline. The native audio player
+    // must already be at the trim when it starts, even on a cold load.
+    const fallback = new Transport('current', project)
+    const close = fallback.attach(document.createElement('canvas'))
+    const fetch = window.fetch
+    const play = HTMLMediaElement.prototype.play
+    const prior = starts.length
+    const priorWrites = writes
+    let primed = false
+    try {
+      window.fetch = async (...args) => {
+        const response = await fetch(...args)
+        if (response.url.endsWith('/tone.wav')) await wait(1400)
+        return response
+      }
+      HTMLMediaElement.prototype.play = function () {
+        if (this instanceof HTMLAudioElement)
+          primed = this.readyState >= 2 && !this.seeking && Math.abs(this.currentTime - 0.5) < 0.01
+        return play.call(this)
+      }
+      fallback.play()
+      await until(() => fallback.frame > 21, 'Streaming fallback stalled')
+      check(primed && writes === priorWrites, 'Cold stream started before its trim was ready')
+      check(starts.length === prior, 'Late decode doubled the soundtrack')
+    } finally {
+      window.fetch = fetch
+      HTMLMediaElement.prototype.play = play
+      close()
+    }
     return {
       fps: live.fps,
       skipped: live.dropped,
