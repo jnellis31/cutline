@@ -1,6 +1,8 @@
 import { InkOverlay } from './InkOverlay'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import {
+  Activity,
+  Copy,
   MoveHorizontal,
   ListVideo,
   Captions,
@@ -27,6 +29,7 @@ import { upsertKey } from '../core/edits'
 import { usePlayback, useTime } from './transport'
 import { useStudio } from './session'
 import { IconButton, MenuItem, Pop, RangeInput } from './common'
+import { copyText } from './api'
 
 function Comparison() {
   const s = useStudio()
@@ -415,6 +418,16 @@ function PlaybackControls({ fullscreen, onFullscreen }: { fullscreen: boolean; o
               >
                 Loop playback
               </MenuItem>
+              <MenuItem
+                icon={Activity}
+                selected={state.diagnostics}
+                onClick={() => {
+                  player.set({ diagnostics: !state.diagnostics })
+                  close()
+                }}
+              >
+                Playback diagnostics
+              </MenuItem>
               <hr />
               <div className="menu-caption">Preview resolution</div>
               {(['auto', 'full', 'half', 'quarter'] as const).map((q) => (
@@ -442,6 +455,74 @@ function PlaybackControls({ fullscreen, onFullscreen }: { fullscreen: boolean; o
     </div>
   )
 }
+function PlaybackDiagnostics() {
+  const { player, toast } = useStudio()
+  const [stats, setStats] = useState(() => player.diagnostics.read())
+  useEffect(() => {
+    const timer = window.setInterval(() => setStats(player.diagnostics.read()), 250)
+    return () => clearInterval(timer)
+  }, [player])
+  const ms = (value?: number) => (value === undefined ? '—' : value.toFixed(1) + ' ms')
+  const copy = () => {
+    const data = {
+      ...stats,
+      projectFps: player.project.fps,
+      playbackRate: player.state.rate,
+      resolution: player.state.quality,
+    }
+    void copyText(JSON.stringify(data, null, 2)).then(
+      () => toast('Playback diagnostics copied'),
+      () => toast('Could not copy playback diagnostics', true),
+    )
+  }
+  return (
+    <aside className="playback-diagnostics" aria-label="Playback diagnostics">
+      <header>
+        <Activity size={15} /> Playback
+        <IconButton icon={Copy} label="Copy playback diagnostics" size={14} onClick={copy} />
+        <IconButton
+          icon={X}
+          label="Close playback diagnostics"
+          size={15}
+          onClick={() => player.set({ diagnostics: false })}
+        />
+      </header>
+      <dl>
+        <dt>Rendered</dt>
+        <dd>{stats.fps} fps</dd>
+        <dt>Mean draw time</dt>
+        <dd>{ms(stats.renderMs)}</dd>
+        <dt>Skipped frames</dt>
+        <dd>{stats.dropped}</dd>
+        <dt>Clock to frame</dt>
+        <dd>{ms(stats.clockLagMs)}</dd>
+        <dt>Audio drift</dt>
+        <dd>{ms(stats.audioDriftMs)}</dd>
+        <dt>Video drift</dt>
+        <dd>{ms(stats.videoDriftMs)}</dd>
+        <dt>Peak A/V difference</dt>
+        <dd>{ms(stats.peakAVDriftMs)}</dd>
+        <dt>Scheduled clips</dt>
+        <dd>{stats.buffered}</dd>
+        <dt>Audio seeks</dt>
+        <dd>
+          {stats.audioSeeks}/s · {stats.totalAudioSeeks} total
+        </dd>
+        <dt>Video seeks</dt>
+        <dd>
+          {stats.videoSeeks}/s · {stats.totalVideoSeeks} total
+        </dd>
+        <dt>Audio waits / stalls</dt>
+        <dd>
+          {stats.waiting} / {stats.stalled}
+        </dd>
+        <dt>Output underruns</dt>
+        <dd>{stats.underruns ?? 'Unavailable'}</dd>
+      </dl>
+    </aside>
+  )
+}
+
 export function Viewer() {
   const s = useStudio()
   const canvas = useRef<HTMLCanvasElement>(null),
@@ -499,6 +580,7 @@ export function Viewer() {
           )}
         </div>
       </div>
+      {state.diagnostics && <PlaybackDiagnostics />}
       {s.peek && (
         <div className="peek-strip">
           {s.compare

@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import type { Project } from '../core/model'
 import type { CaptureOptions, Command, Source } from '../core/capture'
-import { api, base, bytes, desktop, errorText, navigate, urlFor } from './api'
+import { api, base, bytes, desktop, errorText, navigate, recordingActivity, urlFor } from './api'
 import { CaptureEngine, defaultCapture, names, type CaptureConfig, type RecordingResult } from './captureEngine'
 import { Logo, Modal, IconButton, Spinner, Toggle } from './common'
 import { pickFolder, type LocalTake } from './localTake'
@@ -331,9 +331,9 @@ export default function Recorder({
   const recording = state === 'recording' || state === 'paused'
   const active = engine.active
   useEffect(() => {
-    if (!desktop || !active) return
+    if (!recordingActivity || !active) return
     const controller = new AbortController()
-    void fetch('/api/desktop/activity', { signal: controller.signal, headers: { 'X-Cutline': '1' } })
+    void fetch('/api/recording-activity', { signal: controller.signal, headers: { 'X-Cutline': '1' } })
       .then(async (r) => r.text())
       .catch(() => {})
     return () => controller.abort()

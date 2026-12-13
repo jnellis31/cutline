@@ -75,6 +75,8 @@ pub enum Event {
     Browser { path: String },
     Recorder { path: String },
     Busy { value: bool },
+    CheckUpdates,
+    UpdateReady { id: u32, value: bool },
 }
 
 pub struct Engine {
@@ -86,6 +88,7 @@ pub struct Engine {
     pub busy: AtomicBool,
     pub prompting: AtomicBool,
     pub stopping: AtomicBool,
+    pub updates: crate::updates::Updates,
 }
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -169,6 +172,7 @@ impl Engine {
             busy: AtomicBool::new(false),
             prompting: AtomicBool::new(false),
             stopping: AtomicBool::new(false),
+            updates: Default::default(),
             #[cfg(windows)]
             _job: job,
         };
@@ -195,6 +199,14 @@ impl Engine {
                 let _ = writeln!(input, "{}", json!({"id":id,"value":value}));
             }
         }
+    }
+
+    pub fn installation(&self, request: &str, id: u32) -> bool {
+        self.input.lock().is_ok_and(|mut guard| {
+            guard.as_mut().is_some_and(|input| {
+                writeln!(input, "{}", json!({"update":request, "id":id})).is_ok()
+            })
+        })
     }
 
     pub fn stop(&self) {
@@ -253,6 +265,8 @@ pub fn listen(app: AppHandle, rx: mpsc::Receiver<Event>) {
             match event {
                 Event::Ready { .. } => {}
                 Event::Busy { value } => engine.busy.store(value, Ordering::SeqCst),
+                Event::CheckUpdates => crate::updates::check(&app),
+                Event::UpdateReady { id, value } => engine.updates.ready(id, value),
                 Event::Recorder { path } => {
                     if let Err(e) = crate::open_window(&app, "recorder", &path) {
                         crate::alert(&app, e.to_string());

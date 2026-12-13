@@ -21,6 +21,14 @@ A second local editor or agent can update an open project. Studio watches for re
 
 ![Comparing a proposed edit with the current cut](images/comparison.png)
 
+## Check preview playback
+
+During playback, Studio follows the audio clock and can skip picture frames when a scene is expensive to draw. **Playback settings → Fit display** can temporarily lower the canvas resolution while playing. Pause to inspect the full detail that fits the viewer. Select **Full**, **Half** or **Quarter** for a fixed preview resolution. These settings have no effect on exported files.
+
+Open **Playback settings → Playback diagnostics** to see actual frame rate, average draw time, skipped frames and the time between the displayed frame and the playback clock. Audio and video drift show the largest active source offset from the clock. **Peak A/V difference** keeps the largest sampled difference between those offsets during the pass. It measures playback timing inside Studio, so it excludes speaker and display hardware latency. Scheduled audio uses the clock directly. Streaming sources can show a small offset. Seek counters show the last second and the whole pass. An intentional seek or loop may reposition a player. A seek in a video with embedded sound counts toward both totals.
+
+**Audio waits / stalls** counts streaming player events. **Output underruns** comes from the audio device statistics when the web view provides them. **Unavailable** means the device counter cannot be read. Pause to freeze the readout. The copy button puts timings, counts and playback settings on the clipboard without project names, file paths or media. Nothing is uploaded.
+
 ## Send a review
 
 **Link on this computer** works on the machine running the service while the same server and port are available. For review on another computer, choose **Share → Create review file**. Download the resulting HTML file and transfer it through your approved channel. Open it in a modern desktop browser with local video and scripts enabled. It includes a review encode, chapters and open threads. Source files, earlier edits and the agent connection stay in the project.

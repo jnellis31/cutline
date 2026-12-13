@@ -665,3 +665,9 @@ button.icon-btn.dim:hover {
 .desktop-toast[role='alert'] {
   border-color: var(--accent);
 }
+.desktop-update {
+  top: 64px;
+  bottom: auto;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}

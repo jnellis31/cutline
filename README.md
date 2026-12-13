@@ -16,7 +16,7 @@ Cutline is a local video editor, screen recorder and review workspace. An agent 
 - **Windows** — Run **Cutline-windows-x64-setup.exe** and open **Cutline** in Start.
 - **Linux** — Install the **.deb** or **.rpm** for your processor in the system package manager.
 
-The installers are unsigned. [Desktop setup and migration](docs/DESKTOP.md) covers recording permissions, moving existing projects, app data and local builds.
+Starting with 1.2, choose **Check for Updates…** from the project name menu to install a newer desktop release. The app asks before updating and verifies the signed package. Earlier versions need one manual upgrade. The installers still lack Apple notarization and Windows publisher signing. [Desktop setup and migration](docs/DESKTOP.md) covers first launch, updates, moving projects and local builds.
 
 ### Portable edition
 

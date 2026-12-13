@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import application from '../../package.json' with { type: 'json' }
 import { createWriteStream } from 'node:fs'
 import { appendFile, lstat, readFile, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -20,6 +21,7 @@ const preferences = z.strictObject({
   author: z.string().trim().min(1).max(128).optional(),
 })
 const answer = z.strictObject({ id: z.string(), value: z.string().nullable() })
+const installation = z.strictObject({ update: z.enum(['reserve', 'release']), id: z.int().positive() })
 const downloadRoute =
   /^\/api\/(schema|projects\/[\w-]+\/(archive|file|sheet|frame\/\d+|captions\/(vtt|srt)|(?:exports|media)\/[^/]+|jobs\/[\w-]+\/download))$/
 const editorRoute = /^\/(?:record|edit)$/
@@ -47,6 +49,7 @@ export class Desktop {
   private jobs?: ExportQueue
   private timer?: NodeJS.Timeout
   private busy = false
+  private installing?: number
   private displays = new Map<string, DisplayShare>()
   recording(folder: string) {
     return Array.from(this.displays.values()).some((display) => display.owns(folder))
@@ -65,7 +68,22 @@ export class Desktop {
     lines.on('line', (line) => {
       if (line === 'quit') return lines.close()
       try {
-        const reply = answer.parse(JSON.parse(line))
+        const data = JSON.parse(line)
+        const request = installation.safeParse(data)
+        if (request.success) {
+          const { update, id } = request.data
+          if (update === 'release') {
+            if (this.installing === id) this.installing = undefined
+          } else {
+            // Check and reserve in one event-loop turn. A render or a take
+            // may have started while the shell downloaded the package.
+            const value = this.installing === undefined && !this.working() && this.waiting.size === 0
+            if (value) this.installing = id
+            this.send({ type: 'updateReady', id, value })
+          }
+          return
+        }
+        const reply = answer.parse(data)
         this.waiting.get(reply.id)?.(reply.value)
       } catch {
         /* Ignore incomplete responses on shutdown. */
@@ -111,11 +129,15 @@ export class Desktop {
     this.send({ type: 'ready', port, path: this.ticket('/', true) })
     this.timer = setInterval(() => this.report(), 250).unref()
   }
-  private report() {
-    const busy =
+  private working() {
+    return (
       this.active.size > 0 ||
       !!this.jobs?.running ||
       Array.from(this.displays.values()).some((display) => display.busy)
+    )
+  }
+  private report() {
+    const busy = this.working()
     if (busy !== this.busy) {
       this.busy = busy
       this.send({ type: 'busy', value: busy })
@@ -166,6 +188,9 @@ export class Desktop {
       res.redirect(303, ticket.to)
       return
     }
+    const write = req.method !== 'GET' && req.method !== 'HEAD'
+    if (this.installing !== undefined && (write || req.path.startsWith('/api/recording-activity')))
+      return void res.status(503).json({ error: 'Cutline is restarting to finish an update.' })
     // The local recording controller also requires the per-take token in
     // .cutline-recorder.json. It never receives webview session credentials.
     if (
@@ -186,7 +211,7 @@ export class Desktop {
       'Content-Security-Policy',
       "default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data: mediastream:; worker-src 'self' blob:; frame-ancestors 'none'; frame-src 'none'; form-action 'self'",
     )
-    if (req.method !== 'GET' && req.method !== 'HEAD' && req.path !== '/api/desktop/display') {
+    if (write && req.path !== '/api/desktop/display' && req.path !== '/api/desktop/check-updates') {
       const job = nonce()
       this.activity(job, true)
       res.once('close', () => this.activity(job, false))
@@ -203,6 +228,11 @@ export class Desktop {
     } catch {
       /* First launch, or malformed local preferences. */
     }
+    app.post('/api/desktop/check-updates', (req, res) => {
+      z.strictObject({}).parse(req.body)
+      this.send({ type: 'checkUpdates' })
+      res.status(204).end()
+    })
     app.post('/api/desktop/display', async (req, res) => {
       invariant(displayAvailable, 'Use the system screen picker on this device.')
       const display = new DisplayShare(displayOptions.parse(req.body))
@@ -221,7 +251,9 @@ export class Desktop {
         this.displays.delete(share)
       }
     })
-    app.get('/api/desktop/activity', (_req, res) => {
+    // Both the WebView and authenticated browser recorder can report an
+    // active take, without granting browser clients any native controls.
+    app.get('/api/recording-activity', (_req, res) => {
       const recording = nonce()
       this.activity(recording, true)
       res.setHeader('Content-Type', 'text/event-stream')
@@ -291,7 +323,12 @@ export class Desktop {
   config() {
     return {
       project: this.settings.project,
-      desktop: { author: this.settings.author, platform: process.platform, nativeDisplay: displayAvailable },
+      desktop: {
+        version: application.version,
+        author: this.settings.author,
+        platform: process.platform,
+        nativeDisplay: displayAvailable,
+      },
     }
   }
   private async save(name: string, source: AsyncIterable<Uint8Array>) {

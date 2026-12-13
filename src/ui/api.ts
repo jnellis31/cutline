@@ -140,12 +140,35 @@ export function humanize(text: string) {
   return text.slice(0, 1).toUpperCase() + text.slice(1).replaceAll('-', ' ')
 }
 
-type Desktop = { nativeDisplay: boolean; author?: string; platform: 'linux' | 'win32' | 'darwin' }
+type Desktop = {
+  version: string
+  nativeDisplay: boolean
+  author?: string
+  platform: 'linux' | 'win32' | 'darwin'
+}
 export let desktop: Desktop | undefined
+export let recordingActivity = false
 export async function clientConfig() {
-  const config = await api<{ project: string; desktop?: Desktop }>('/api/config')
+  const config = await api<{ project: string; desktop?: Desktop; recordingActivity?: boolean }>('/api/config')
+  recordingActivity = !!config.recordingActivity
   if (config.desktop && !desktop) {
     desktop = config.desktop
+    let status: HTMLDivElement | undefined
+    window.addEventListener('cutline-update', (event) => {
+      const message = (event as CustomEvent<string>).detail
+      if (!message) {
+        status?.remove()
+        status = undefined
+        return
+      }
+      if (!status) {
+        status = document.createElement('div')
+        status.className = 'desktop-toast desktop-update'
+        status.setAttribute('role', 'status')
+        document.body.appendChild(status)
+      }
+      status.textContent = message
+    })
     // WebViews disagree on how to handle downloads from loopback URLs.
     // Stream them using the engine and the operating system's save dialog.
     document.addEventListener(

@@ -60,11 +60,13 @@ async function launch(t: TestContext, dir?: string) {
       body: data === undefined ? undefined : JSON.stringify(data),
     })
   const post = (path: string, data: unknown) => request('/api/desktop/' + path, data)
+  const update = (update: 'reserve' | 'release', id: number) =>
+    child.stdin.write(JSON.stringify({ update, id }) + '\n')
   async function close() {
     child.stdin.end()
     assert.deepEqual(await exit, [0, null], log)
   }
-  return { root, origin, ready, cookie, request, post, message, reply, close }
+  return { root, origin, ready, cookie, request, post, message, reply, update, close }
 }
 
 test(
@@ -96,11 +98,14 @@ test(
     assert.equal((await fetch(url)).status, 403)
     const browser = { cookie: link.headers.get('set-cookie')!.split(';')[0] }
     assert.notEqual(browser.cookie, cookie)
-    assert.equal((await (await request('/api/config', undefined, browser)).json()).desktop, undefined)
+    const shared = await (await request('/api/config', undefined, browser)).json()
+    assert.equal(shared.desktop, undefined)
+    assert.equal(shared.recordingActivity, true)
     for (const path of [
       '/api/desktop/save',
       '/api/desktop/preferences',
       '/api/desktop/display',
+      '/api/desktop/check-updates',
       '/API/Desktop/recorder',
     ]) {
       assert(!(await request(path, {}, browser)).ok)
@@ -113,6 +118,10 @@ test(
     assert.equal((await post('recorder', { project: 'horizon', external: true })).status, 204)
     const external = await fetch(origin + (await app.message('browser')).path, { redirect: 'manual' })
     assert.equal(external.headers.get('set-cookie')!.split(';')[0], browser.cookie)
+    const tab = await request('/api/recording-activity', undefined, browser)
+    app.update('reserve', 1)
+    assert.equal((await app.message('updateReady')).value, false)
+    await tab.body!.cancel()
     const control = await request(
       '/api/projects/horizon/control/command',
       { token: 'invalid', command: 'status' },
@@ -122,6 +131,57 @@ test(
     await app.close()
   },
 )
+
+test('only the shell can reserve a quiet engine for an update', { timeout: 20000 }, async (t) => {
+  const app = await launch(t)
+  const { request, post, message, update } = app
+  assert.match((await (await request('/api/config')).json()).desktop.version, /^\d+\.\d+\.\d+$/)
+  assert.equal((await post('check-updates', { url: 'https://example.com/download' })).status, 400)
+  assert.equal((await post('check-updates', {})).status, 204)
+  assert.deepEqual(await message('checkUpdates'), { type: 'checkUpdates' })
+  const recording = await request('/api/recording-activity')
+  assert.equal(recording.status, 200)
+  update('reserve', 1)
+  assert.deepEqual(await message('updateReady'), { type: 'updateReady', id: 1, value: false })
+  await recording.body!.cancel()
+  assert.equal((await message('busy')).value, false)
+  const save = post('save', { url: '/api/projects/horizon/file' })
+  const dialog = await message('save')
+  update('reserve', 2)
+  assert.equal((await message('updateReady')).value, false)
+  app.reply(dialog.id, null)
+  await save
+  update('reserve', 3)
+  assert.deepEqual(await message('updateReady'), { type: 'updateReady', id: 3, value: true })
+  update('release', 2)
+  assert.equal((await post('preferences', { author: 'Somebody' })).status, 503)
+  assert.equal((await request('/api/recording-activity')).status, 503)
+  assert.equal((await request('/api/projects/horizon/recordings', {})).status, 503)
+  assert.equal((await request('/api/projects/horizon/export', {})).status, 503)
+  update('release', 3)
+  assert.equal((await post('preferences', { author: 'Riley' })).status, 204)
+  await app.close()
+})
+
+test('an export started during an update download prevents installation', { timeout: 20000 }, async (t) => {
+  const app = await launch(t)
+  const path = '/api/projects/horizon'
+  const { revision } = await (await app.request(path)).json()
+  assert.equal((await app.post('check-updates', {})).status, 204)
+  await app.message('checkUpdates')
+  const response = await app.request(path + '/export', { revision, options: { format: 'mp4' } })
+  assert.equal(response.status, 200)
+  const { id } = await response.json()
+  assert(id)
+  app.update('reserve', 1)
+  assert.equal((await app.message('updateReady')).value, false)
+  const cancel = await fetch(app.origin + path + '/jobs/' + id, {
+    method: 'DELETE',
+    headers: { cookie: app.cookie, 'X-Cutline': '1' },
+  })
+  assert.equal(cancel.status, 200)
+  await app.close()
+})
 
 test(
   'the desktop keeps preferences and saves only to the file selected in the native dialog',

@@ -84,7 +84,7 @@ export async function mediaSources({ zip, download, digest, cache, targets }) {
     put(
       'README.md',
       [
-        '# Media tool sources for Cutline 1.1.0',
+        '# Media tool sources for Cutline 1.2.0',
         '',
         'The [component guide](docs/COMPONENTS.md) maps each platform to its upstream build. The media tools are unmodified third-party executables. They retain their own licenses.',
         '',

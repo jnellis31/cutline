@@ -10,6 +10,7 @@ import { readProject } from '../src/node/store'
 import { probe } from '../src/node/media'
 import { propose, listProposals } from '../src/node/proposals'
 import { largeTimelineTest, transcriptTest } from './large-timeline'
+import { playbackTest } from './playback'
 import { offlineReviewTest } from './offline-review'
 import { speechReady } from '../src/node/speech'
 import { offlineCaptureTest, captureTest } from './recording'
@@ -88,6 +89,10 @@ async function run() {
   await page.goto(app.url)
   await seeViewer()
   await shot('review')
+  await click('Playback settings')
+  await page.getByText('Playback diagnostics', { exact: true }).click()
+  await page.locator('.playback-diagnostics').getByText('Audio seeks').waitFor()
+  await click('Close playback diagnostics')
   assert.equal(await page.locator('.comment-card').count(), 3)
   // First play can start the browser audio service. Wait for observed frame
   // advance instead of a fixed delay on machines with a cold audio device.
@@ -271,6 +276,7 @@ async function run() {
   assert.equal((await projectNow()).status, 'In review')
   console.log('✓ project ZIP, review approval, live external changes')
   await click('Project menu')
+  assert.equal(await page.getByText('Check for Updates…').count(), 0)
   await page
     .getByRole('button', { name: /New project/ })
     .first()
@@ -441,6 +447,32 @@ async function run() {
     assert.equal(check.broken, false)
   }
   const large = await tab()
+  const playback = await tab()
+  await playbackTest(playback, project, app.url)
+  await playback.close()
+  const desktop = await tab()
+  await desktop.route('**/api/config', (route) =>
+    route.fulfill({
+      json: { project: 'current', desktop: { version: '1.2.0', platform: 'darwin', nativeDisplay: true } },
+    }),
+  )
+  await desktop.route('**/api/desktop/**', (route) => route.fulfill({ status: 204 }))
+  await desktop.goto(app.url)
+  await desktop.getByRole('button', { name: 'Project menu' }).click()
+  const update = desktop.getByRole('button', { name: /Check for Updates/ })
+  assert.match((await update.textContent()) ?? '', /v1\.2\.0/)
+  const sent = desktop.waitForRequest('**/api/desktop/check-updates')
+  await update.click()
+  const check = await sent
+  assert.equal(check.method(), 'POST')
+  assert.deepEqual(check.postDataJSON(), {})
+  await desktop.evaluate(() =>
+    window.dispatchEvent(new CustomEvent('cutline-update', { detail: 'Downloading Cutline… 45%' })),
+  )
+  await desktop.getByRole('status').filter({ hasText: '45%' }).waitFor()
+  await desktop.evaluate(() => window.dispatchEvent(new CustomEvent('cutline-update', { detail: '' })))
+  assert.equal(await desktop.locator('.desktop-update').count(), 0)
+  await desktop.close()
   await largeTimelineTest(large, project, app.url, output)
   await transcriptTest(large, project, app.url, output)
   await large.close()

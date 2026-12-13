@@ -14,6 +14,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Plus,
+  RefreshCw,
   Share2,
   SlidersHorizontal,
   Sparkles,
@@ -25,7 +26,7 @@ import { Viewer } from './Viewer'
 import { Timeline } from './Timeline'
 import { Logo, Avatar, Pop, MenuItem, IconButton, Divider, Spinner } from './common'
 import { AgentPanel, Comments, VersionsPanel } from './Review'
-import { accepts, desktop } from './api'
+import { accepts, api, desktop, errorText } from './api'
 import { StudioContext, useStudio, useCreateSession, type Initial, type Panel } from './session'
 
 const EditTools = lazy(() => import('./EditTools'))
@@ -128,6 +129,21 @@ function ProjectMenu() {
           >
             Keyboard shortcuts
           </MenuItem>
+          {desktop && (
+            <>
+              <hr />
+              <MenuItem
+                icon={RefreshCw}
+                hotkey={'v' + desktop.version}
+                onClick={() => {
+                  close()
+                  void api('/api/desktop/check-updates', {}).catch((e) => s.toast(errorText(e), true))
+                }}
+              >
+                Check for Updates…
+              </MenuItem>
+            </>
+          )}
         </>
       )}
     </Pop>

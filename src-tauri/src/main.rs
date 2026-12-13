@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod engine;
+mod updates;
 use engine::{Engine, Result};
 use std::{ffi::OsStr, path::PathBuf, sync::atomic::Ordering};
 use tauri::{
@@ -153,6 +154,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     if cfg!(target_os = "macos") {
         let cutline = SubmenuBuilder::new(app, "Cutline")
             .about(None)
+            .text("check-updates", "Check for Updates…")
             .separator()
             .services()
             .separator()
@@ -208,7 +210,10 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .build()?;
     let mut help = SubmenuBuilder::new(app, "Help").text("shortcuts", "Keyboard Shortcuts");
     if !cfg!(target_os = "macos") {
-        help = help.separator().about(None);
+        help = help
+            .text("check-updates", "Check for Updates…")
+            .separator()
+            .about(None);
     }
     menu.items(&[&file.build()?, &edit, &view, &window, &help.build()?])
         .build()
@@ -253,7 +258,13 @@ fn should_hold(app: &AppHandle) -> bool {
     let Some(engine) = app.try_state::<Engine>() else {
         return false;
     };
-    if !engine.busy.load(Ordering::SeqCst) || engine.stopping.load(Ordering::SeqCst) {
+    if engine.stopping.load(Ordering::SeqCst) {
+        return false;
+    }
+    if engine.updates.installing.load(Ordering::SeqCst) {
+        return true;
+    }
+    if !engine.busy.load(Ordering::SeqCst) {
         return false;
     }
     if !engine.prompting.swap(true, Ordering::SeqCst) {
@@ -281,6 +292,7 @@ fn should_hold(app: &AppHandle) -> bool {
 fn menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
     let action = event.id().as_ref();
     match action {
+        "check-updates" => updates::check(app),
         "workspace" | "data" => {
             if let Ok(mut folder) = data_dir(app) {
                 if action == "workspace" {
@@ -313,6 +325,7 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .menu(menu)
         .on_menu_event(menu_event)
         .setup(|app| {

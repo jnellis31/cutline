@@ -23,6 +23,18 @@ Run **Cutline-windows-x64-setup.exe** to install for your Windows user. Open **C
 
 Choose **x64** for a 64-bit Intel or AMD system, or **arm64** for a 64-bit ARM system. Open the corresponding **.deb** or **.rpm** in your package manager to install Cutline and the system WebKitGTK and GStreamer packages. Launch **Cutline** from the applications menu. Codec availability varies with the distribution. The portable ZIP can use an existing browser if your distribution lacks WebKitGTK 4.1 or a required codec.
 
+## Update Cutline
+
+For 1.1 and older, install the latest desktop version once using the steps above. Quit Cutline first. On Mac, drag the new app into **Applications** and choose **Replace**. Launch the installed copy after ejecting the disk image. Desktop projects and preferences live in a separate folder.
+
+1. In version 1.2 or later, open the **project name → Check for Updates…** menu. It shows your installed version. On Mac you can also use **Cutline → Check for Updates…**. On Windows and Linux use **Help → Check for Updates…**.
+2. If a newer version is available, save unfinished drafts and choose **Update and Restart**. Choose **Later** to leave the installation unchanged. Finish any recording, export or file transfer first. If one starts during download, Cutline cancels the installation so you can check again afterwards.
+3. Keep Cutline open while it downloads and verifies the package. Your operating system may ask for installation permission. Cutline reopens after a successful update. If the check or download fails, you can keep editing and try again later.
+
+Checks are manual and contact GitHub Releases over HTTPS. No project data or playback diagnostics are sent. Cutline verifies the package and release version with a built-in public key. This check is independent of Apple Developer ID and Windows publisher signing. A first install may still trigger an operating system warning. For a manual repair, download the normal installer. The Mac `.app.tar.gz` files and `latest.json` are for the updater.
+
+The portable ZIP, standalone recorder page and browser sessions use their existing manual upgrade process.
+
 ## Record a demonstration
 
 Choose **File → Record** or press **Cmd+Shift+R** on Mac or **Ctrl+Shift+R** elsewhere. Choose **Open Recorder window** for a separate window. Enable the screen, microphone and camera sources you need. **Preview sources** lets you check the inputs before recording.
@@ -72,3 +84,19 @@ The desktop tests cover local session isolation, one-time links, project persist
 ```sh
 xvfb-run -a sh -c 'CUTLINE_TEST_DISPLAY="$DISPLAY" node --import tsx --test test/desktop.test.ts'
 ```
+
+## Publish a desktop update
+
+The public key in `src-tauri/tauri.conf.json` identifies the release signer. Keep the matching private key outside the checkout, restrict it to the release owner and store an encrypted backup. A replacement key cannot update installed copies that trust the old one. The build workflow runs without private keys.
+
+1. Keep the stable version in `package.json`, `package-lock.json`, the Tauri configuration and the Rust package and lockfile in sync. Run the checks above. Build the tagged commit on each target with **Build desktop installers**. Verify the workflow commit and download the installer artifacts into a clean staging directory. Retain the two DMGs, the two matching Mac app archives, Windows setup, and both architectures of the DEB and RPM packages.
+2. On the release machine, point `TAURI_SIGNING_PRIVATE_KEY_PATH` at the private key or use the default `~/.tauri/cutline.key`. For an encrypted key, supply `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` through a secret manager. Run the following from the repository root with the actual staging directory.
+
+   ```sh
+   npm run updates:sign -- /path/to/staging
+   npm run updates:verify -- /path/to/staging
+   CUTLINE_UPDATE_DIR=/path/to/staging cargo test --locked --manifest-path src-tauri/Cargo.toml verify_staged_updates -- --ignored
+   ```
+
+3. The signer embeds all seven version-bound signatures in `latest.json`. Verification uses the public key only. The Rust check also rejects changed bytes and version substitutions through the native updater. Generate release checksums **after** signing. Upload the exact verified packages, `latest.json`, checksums and other downloads to a draft release tagged `vX.Y.Z`. Verify the uploaded files before publishing as the latest stable release.
+4. Confirm the [public update feed](https://github.com/jnellis31/cutline/releases/latest/download/latest.json) returns the new version and that an installed copy offers the correct result. Keep existing releases and their versioned URLs intact.

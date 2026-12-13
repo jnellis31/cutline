@@ -126,6 +126,7 @@ export async function serve(options: ServerOptions = {}) {
       project: config?.project ?? library.key,
       recorder: !!options.recorder,
       desktop: config?.desktop,
+      recordingActivity: !!options.desktop,
     })
   })
   app.get('/api/schema', (_req, res) => res.json(z.toJSONSchema(BatchSchema, { reused: 'ref' })))

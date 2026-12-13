@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Cutline",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "identifier": "com.jnellis31.cutline",
   "build": {
     "frontendDist": "shell"
@@ -66,6 +66,18 @@
           "gstreamer1-plugins-bad-free",
           "xdg-utils"
         ]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENFNEQ2NDNERTE4NjRGMTIKUldRU1Q0YmhQV1JOemcvRWR0aWxBZVRFRU1ybEQrRmpPaVZOT1V5R0JVUDdWU1FRR2VUSDdwUU4K",
+      "requireSignedVersion": true,
+      "endpoints": [
+        "https://github.com/jnellis31/cutline/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

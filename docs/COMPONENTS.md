@@ -30,7 +30,7 @@ The single-file recorder and offline review template embed their own copies of t
 
 ### Media tool sources
 
-The [v1.1.0 media source archive](https://github.com/jnellis31/cutline/releases/download/v1.1.0/Cutline-media-sources.zip) includes the FFmpeg source trees identified by the binary providers and the build metadata for each FFmpeg and FFprobe executable. Cutline runs these programs unmodified. The upstream FFmpeg packages use GPL-3.0-or-later. Their license files are next to the binaries in the platform packages.
+The [v1.2.0 media source archive](https://github.com/jnellis31/cutline/releases/download/v1.2.0/Cutline-media-sources.zip) includes the FFmpeg source trees identified by the binary providers and the build metadata for each FFmpeg and FFprobe executable. Cutline runs these programs unmodified. The upstream FFmpeg packages use GPL-3.0-or-later. Their license files are next to the binaries in the platform packages.
 
 | Platform | FFmpeg source | Build information |
 | --- | --- | --- |

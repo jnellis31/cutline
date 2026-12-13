@@ -63,6 +63,13 @@ jobs:
             /usr/libexec/PlistBuddy -c "Print :$key" "$app/Contents/Info.plist"
           done
           node scripts/test-desktop.mjs "$app"
+          # The updater consumes an app archive. Keep the signing key off
+          # the build runners and sign the verified packages at release time.
+          archive="$PWD/installer/Cutline-${{ matrix.name }}.app.tar.gz"
+          COPYFILE_DISABLE=1 tar -czf "$archive" -C "$RUNNER_TEMP" Cutline.app
+          mkdir "$RUNNER_TEMP/updated"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/updated"
+          codesign --verify --deep --strict "$RUNNER_TEMP/updated/Cutline.app"
       - name: Install Windows package for current user and launch
         if: runner.os == 'Windows'
         shell: pwsh

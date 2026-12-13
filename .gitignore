@@ -34,3 +34,8 @@ exports/
 /src-tauri/target/
 /src-tauri/gen/
 /src-tauri/tauri.*.local.json
+
+# Keep release signing keys outside the source and desktop packages.
+*.key
+*.key.pub
+*.sig
