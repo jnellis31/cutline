@@ -47,7 +47,7 @@ import { type Job } from '../node/jobs'
 import { type RenderOptions } from '../node/render'
 import { type Summary } from '../node/store'
 import { useStudio } from './session'
-import { api, ago, navigate, copyText, setProfile, errorText } from './api'
+import { api, ago, navigate, copyLocalLink, desktop, setProfile, errorText } from './api'
 import { Avatar, Modal, Spinner, Toggle } from './common'
 
 const dimensions = [
@@ -404,7 +404,7 @@ function Share() {
   const people = Array.from(new Set([...s.p.comments.map((c) => c.author), s.author]))
   const copy = async () => {
     try {
-      await copyText(url)
+      await copyLocalLink(url)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (e) {
@@ -565,13 +565,19 @@ function Share() {
         <div className="share-block">
           <h3>Link on this computer</h3>
           <div className="row">
-            <input
-              aria-label="Local review link"
-              className="grow"
-              value={url}
-              readOnly
-              onFocus={(e) => e.target.select()}
-            />
+            {desktop ? (
+              <span className="grow subtext">
+                Opens once in a browser on this computer within 10 minutes. Keep Cutline running.
+              </span>
+            ) : (
+              <input
+                aria-label="Local review link"
+                className="grow"
+                value={url}
+                readOnly
+                onFocus={(e) => e.target.select()}
+              />
+            )}
             <button className="secondary" onClick={() => void copy()}>
               {copied ? <Check size={15} /> : <Copy size={15} />}
               {copied ? 'Copied' : 'Copy'}

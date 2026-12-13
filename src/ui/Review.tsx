@@ -32,7 +32,7 @@ import { type Comment as Note, type Project, type Version, timecode, uid } from 
 import { BatchSchema, applyBatch, handoff, type Batch } from '../core/edits'
 import { changeSummary } from '../core/changes'
 import type { Proposal } from '../node/proposals'
-import { api, ago, copyText, download, errorText } from './api'
+import { api, ago, copyText, copyLocalLink, download, errorText } from './api'
 import { Toggle, Avatar, Empty, IconButton, MenuItem, Pop, Spinner } from './common'
 import { useStudio } from './session'
 import { usePlayback, useTime } from './transport'
@@ -126,7 +126,7 @@ function CommentCard({ note: c }: { note: Note }) {
               <MenuItem
                 icon={Copy}
                 onClick={() => {
-                  void copyText(
+                  void copyLocalLink(
                     location.origin + '/edit?project=' + s.key + '&frame=' + c.frame + '&comment=' + c.id,
                   )
                     .then(() => s.toast('Local comment link copied'))

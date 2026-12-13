@@ -1,5 +1,7 @@
 # Engineering and validation
 
+For the native app, see [desktop builds and validation](DESKTOP.md#build-and-verify).
+
 ## Build a checkout
 
 Use Node 22.12 or later, npm and a current Chrome or Chromium. The source edition includes a lockfile, example project and sample media. Run commands from the folder containing `package.json`. Source-oriented commands in this guide require the source edition.
@@ -12,7 +14,7 @@ npm start -- --open
 
 `npm run dev` builds the offline HTML templates and starts the TypeScript service with Vite middleware on port 5173. The production default is `127.0.0.1:4317`. Use `--port 0` for a free port, or `node bin/cutline.mjs -p PATH serve --open --port 0` to open a specific project. A successful start prints the local URL. Stop the server with Ctrl+C after recording or exporting. If browser capture is unavailable in your default browser, paste the printed loopback URL into desktop Chrome or Edge.
 
-`npm run build` rebuilds `dist`. It bundles the CLI, render worker and speech worker with esbuild, compiles the Studio and recorder clients with Vite, writes JSON Schemas and creates the embedded recorder and review template. `npm run recorder:build` only rebuilds those single-file browser assets. Run `node bin/cutline.mjs doctor` to see the local platform, executable versions, capture backends and speech availability.
+`npm run build` rebuilds `dist`. It bundles the CLI, local desktop engine, render worker and speech worker with esbuild, compiles the Studio and recorder clients with Vite, writes JSON Schemas and creates the embedded recorder and review template. `npm run recorder:build` only rebuilds those single-file browser assets. Run `node bin/cutline.mjs doctor` to see the local platform, executable versions, capture backends and speech availability.
 
 | Environment variable | Effect |
 | --- | --- |

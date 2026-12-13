@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Captions, Mic, Package, AudioLines } from 'lucide-react'
 import { voices } from '../core/speech'
 import { timecode, type Clip, type Project } from '../core/model'
-import { api, errorText } from './api'
+import { api, desktop, errorText } from './api'
 import { Modal, Spinner, Toggle } from './common'
 import { useStudio } from './session'
 
@@ -99,13 +99,23 @@ export default function SpeechDialog({ narrate }: { narrate: boolean }) {
             <div className="speech-info">
               <Package size={25} className="accent" />
               <h3>Install the local speech pack</h3>
-              <p>
-                Extract Cutline-speech.zip into the application folder so the speech folder sits beside bin.
-                Then reopen this window.
-              </p>
-              <p>
-                For a source checkout, run <code>npm run speech:build</code> once. Audio stays on this machine.
-              </p>
+              {desktop ? (
+                <p>
+                  Choose File → Show Cutline Data Folder and place the extracted speech folder beside
+                  workspaces. Then reopen this window.
+                </p>
+              ) : (
+                <>
+                  <p>
+                    Extract Cutline-speech.zip into the application folder so the speech folder sits beside bin.
+                    Then reopen this window.
+                  </p>
+                  <p>
+                    For a source checkout, run <code>npm run speech:build</code> once. Audio stays on this
+                    machine.
+                  </p>
+                </>
+              )}
             </div>
           )
         ) : busy ? (

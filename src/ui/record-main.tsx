@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
-import { api, base, errorText, navigate } from './api'
+import { api, base, clientConfig, errorText, navigate } from './api'
 import { Logo, Spinner } from './common'
 import './theme.css'
 import Recorder from './Recorder'
@@ -9,9 +9,8 @@ function RecordApp() {
   const [error, setError] = useState('')
   useEffect(() => {
     async function load() {
-      const key =
-        new URLSearchParams(location.search).get('project') ||
-        (await api<{ project: string }>('/api/config')).project
+      const config = await clientConfig()
+      const key = new URLSearchParams(location.search).get('project') || config.project
       setData({ key, project: await api<{ name: string }>(base(key) + '/recording-info') })
     }
     void load().catch((e) => setError(errorText(e)))

@@ -196,7 +196,12 @@ export async function finishTake(
     if (data.lease || marks || elapsed !== undefined)
       await atomic(join(root, 'take.json'), JSON.stringify({ ...data, lease: undefined }), 0o600)
     for (const { source, container } of request.sources) {
-      const path = join(root, source + '.' + container)
+      let path = join(root, source + '.' + container)
+      const native = source === 'screen' && container === 'mp4' && existsSync(join(root, 'screen.h264'))
+      if (native) {
+        path = join(root, 'screen.h264')
+        invariant((await lstat(path)).isFile(), 'Invalid screen recording')
+      }
       invariant(
         existsSync(path) && (await stat(path)).size > 0,
         devices[source] + ' did not produce a recording.',
@@ -210,7 +215,9 @@ export async function finishTake(
         '-y',
         '-fflags',
         '+genpts',
-        ...inputOptions,
+        ...(native
+          ? ['-protocol_whitelist', 'file', '-f', 'h264', '-framerate', String(request.fps ?? 30)]
+          : inputOptions),
         '-i',
         path,
         '-map',

@@ -8,6 +8,16 @@ Cutline is a local video editor, screen recorder and review workspace. An agent 
 
 ## Start here
 
+### Desktop app
+
+[Download the desktop installer](https://github.com/jnellis31/cutline/releases/latest) for Studio and Recorder in a dedicated window. The first launch opens a sample project. Use **Record** for a screen demonstration, or the project menu to start a new video.
+
+- **Mac** — Open the **arm64** DMG for an Apple chip or **x64** for Intel, then drag **Cutline** to **Applications**. This build has no Apple Developer ID or notarization. See the [first-launch instructions](docs/DESKTOP.md#mac) for the verification warning.
+- **Windows** — Run **Cutline-windows-x64-setup.exe** and open **Cutline** in Start.
+- **Linux** — Install the **.deb** or **.rpm** for your processor in the system package manager.
+
+The installers are unsigned. [Desktop setup and migration](docs/DESKTOP.md) covers recording permissions, moving existing projects, app data and local builds.
+
 ### Portable edition
 
 Choose the ZIP for your computer from the [latest release](https://github.com/jnellis31/cutline/releases/latest). The packages include the runtime, media tools and example project. The builds are unsigned. Back up your `workspaces` folder before replacing a previous installation.
@@ -75,13 +85,13 @@ The final command starts a stdio server intended for a client. CLI output is JSO
 
 ## Optional local speech
 
-Extract **Cutline-speech.zip** into the application folder. The resulting `speech` folder belongs beside `bin` and `dist`. A source checkout can instead run `npm run speech:build` to download and verify the optional pack. Run `./cutline voices` to check installation.
+On desktop, extract **Cutline-speech.zip** inside **File → Show Cutline Data Folder**. In the portable edition, extract it into the application folder. In that edition the resulting `speech` folder belongs beside `bin` and `dist`. A source checkout can instead run `npm run speech:build` to download and verify the optional pack. Run `./cutline voices` to check installation.
 
 Choose **Add → Voiceover** to generate English narration and sentence-timed captions from a script. Choose **Edit → Captions → Transcribe a clip** for English speech recognition. The pack runs on the CPU in a temporary worker. Check wording, brand names and timing in the caption editor. Under **Inspector → Audio**, pause detection, volume leveling and ducking work without the pack.
 
 ## Files and privacy
 
-- Projects live in `workspaces` beside the application by default. Set `CUTLINE_WORKSPACE` to use another writable directory. A project contains `project.json`, relative media paths, history and local exports. Keep a separate backup before updating the application or moving it to a different computer.
+- Desktop projects live in **File → Show Projects Folder**. Portable and source editions use `workspaces` beside the application by default. Set `CUTLINE_WORKSPACE` to use another writable directory. A project contains `project.json`, relative media paths, history and local exports. Keep a separate backup before updating the application or moving it to a different computer.
 - Project ZIPs include media referenced by the current cut and, by default, earlier versions. Unused library assets can still contain private information. Choose a rendered video for viewers who should only see the final frames.
 - The editor binds to loopback. It has no multi-user login, transport encryption or hosted collaboration service. Keep it on the local machine. A browser recording requires explicit source permissions. System audio depends on the operating system and chosen sharing surface.
 - Local agents with access to media, transcripts and comments may send that content to their configured model providers. Consider the client's data handling settings before connecting an agent.
@@ -89,6 +99,7 @@ Choose **Add → Voiceover** to generate English narration and sentence-timed ca
 
 ## Guides
 
+- [Desktop installation and builds](docs/DESKTOP.md)
 - [Production briefs and software walkthroughs](docs/PRODUCTION.md)
 - [Agent commands, proposals and MCP](docs/AUTOMATION.md)
 - [Capture and recovery](docs/RECORDING.md)

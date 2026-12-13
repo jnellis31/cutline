@@ -48,10 +48,13 @@ export function navigate(key: string, frame?: number, record = false) {
   location.assign(url)
 }
 export function download(name: string, content: string | Blob) {
+  const payload = content instanceof Blob ? content : new Blob([content], { type: 'application/json' })
+  if (desktop) {
+    void nativeDownload('/api/desktop/blob?name=' + encodeURIComponent(name), payload)
+    return
+  }
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(
-    content instanceof Blob ? content : new Blob([content], { type: 'application/json' }),
-  )
+  link.href = URL.createObjectURL(payload)
   link.download = name
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 10000)
@@ -124,11 +127,60 @@ export function frameFromUrl(p: Project) {
   return p.poster ?? 0
 }
 export function profile() {
+  if (desktop) return desktop.author || 'You'
   return localStorage.getItem('cutline.author') || 'You'
 }
 export function setProfile(name: string) {
-  localStorage.setItem('cutline.author', name)
+  if (desktop) {
+    desktop.author = name
+    void api('/api/desktop/preferences', { author: name }).catch((e) => notifySave(errorText(e), true))
+  } else localStorage.setItem('cutline.author', name)
 }
 export function humanize(text: string) {
   return text.slice(0, 1).toUpperCase() + text.slice(1).replaceAll('-', ' ')
+}
+
+type Desktop = { nativeDisplay: boolean; author?: string; platform: 'linux' | 'win32' | 'darwin' }
+export let desktop: Desktop | undefined
+export async function clientConfig() {
+  const config = await api<{ project: string; desktop?: Desktop }>('/api/config')
+  if (config.desktop && !desktop) {
+    desktop = config.desktop
+    // WebViews disagree on how to handle downloads from loopback URLs.
+    // Stream them using the engine and the operating system's save dialog.
+    document.addEventListener(
+      'click',
+      (event) => {
+        const link = event.target instanceof Element ? event.target.closest('a') : null
+        if (!link || link.origin !== location.origin || !link.pathname.startsWith('/api/')) return
+        event.preventDefault()
+        void nativeDownload('/api/desktop/save', { url: link.pathname + link.search, name: link.download })
+      },
+      true,
+    )
+  }
+  return config
+}
+export async function rememberProject(project: string) {
+  if (desktop) await api('/api/desktop/preferences', { project })
+}
+export async function copyLocalLink(path: string) {
+  const url = desktop ? (await api<{ url: string }>('/api/desktop/link', { path })).url : path
+  return copyText(url)
+}
+async function nativeDownload(path: string, body: unknown) {
+  try {
+    const { saved } = await api<{ saved: boolean }>(path, body)
+    if (saved) notifySave('File saved')
+  } catch (error) {
+    notifySave(errorText(error), true)
+  }
+}
+function notifySave(text: string, error = false) {
+  const box = document.createElement('div')
+  box.className = 'desktop-toast'
+  box.setAttribute('role', error ? 'alert' : 'status')
+  box.textContent = text
+  document.body.appendChild(box)
+  setTimeout(() => box.remove(), error ? 7500 : 2700)
 }

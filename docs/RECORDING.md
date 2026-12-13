@@ -1,5 +1,7 @@
 # Capture and recovery
 
+For the installed app, see [desktop recording and permissions](DESKTOP.md#record-a-demonstration).
+
 ## Pick a recorder
 
 | Situation | Start here | What you get |

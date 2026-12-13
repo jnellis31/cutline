@@ -1,3 +1,4 @@
+import { desktop } from './api'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -240,10 +241,12 @@ export default function Presenter(props: Props) {
         {controls && (
           <>
             <MicToggle engine={engine} />
-            <button className="secondary compact" onClick={() => void float()}>
-              <PictureInPicture2 size={15} />
-              {external ? 'Bring back' : 'Pop out'}
-            </button>
+            {!desktop && (
+              <button className="secondary compact" onClick={() => void float()}>
+                <PictureInPicture2 size={15} />
+                {external ? 'Bring back' : 'Pop out'}
+              </button>
+            )}
           </>
         )}
       </div>

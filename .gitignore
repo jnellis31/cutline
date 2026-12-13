@@ -28,3 +28,9 @@ exports/
 !/examples/horizon/project.json
 !/examples/horizon/media/
 !/examples/horizon/versions/
+
+# Local Tauri products, installer staging, and generated schemas
+/src-tauri/engine/
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/tauri.*.local.json

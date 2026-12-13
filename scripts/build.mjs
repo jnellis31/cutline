@@ -4,7 +4,12 @@ import { rm, mkdir, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 await rm('dist', { force: true, recursive: true })
 await bundle({
-  entryPoints: ['src/node/cli.ts', 'src/node/worker.ts', 'src/node/speech-worker.ts'],
+  entryPoints: [
+    'src/node/cli.ts',
+    'src/node/desktop-main.ts',
+    'src/node/worker.ts',
+    'src/node/speech-worker.ts',
+  ],
   outdir: 'dist',
   outExtension: { '.js': '.mjs' },
   bundle: true,

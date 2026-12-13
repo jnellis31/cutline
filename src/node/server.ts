@@ -42,6 +42,7 @@ import { proposalDir, listProposals, getProposal, propose, decideProposal } from
 import { NarrationSchema, TranscriptionSchema } from '../core/speech'
 import { speechReady, synthesize, addTranscription } from './speech'
 import { audit, recentExports, exportFile } from './audit'
+import type { Desktop } from './desktop'
 import { ExportQueue } from './jobs'
 import { errorText, root } from './platform'
 
@@ -75,6 +76,7 @@ export type ServerOptions = {
   host?: string
   port?: number
   recorder?: boolean
+  desktop?: Desktop
 }
 export async function serve(options: ServerOptions = {}) {
   const library = await createLibrary(options.project)
@@ -85,6 +87,7 @@ export async function serve(options: ServerOptions = {}) {
   const host = options.host ?? '127.0.0.1'
   const port = options.port ?? (options.dev ? 5173 : 4317)
   app.disable('x-powered-by')
+  if (options.desktop) app.enable('case sensitive routing')
   app.use((req, res, next) => {
     res.set('X-Content-Type-Options', 'nosniff')
     res.set('Referrer-Policy', 'no-referrer')
@@ -114,8 +117,17 @@ export async function serve(options: ServerOptions = {}) {
     }
     next()
   })
+  if (options.desktop) app.use(options.desktop.guard)
   app.use(express.json({ limit: '64mb' }))
-  app.get('/api/config', (_req, res) => res.json({ project: library.key, recorder: !!options.recorder }))
+  await options.desktop?.mount(app, library, jobs)
+  app.get('/api/config', (_req, res) => {
+    const config = res.locals.desktop && options.desktop ? options.desktop.config() : undefined
+    res.json({
+      project: config?.project ?? library.key,
+      recorder: !!options.recorder,
+      desktop: config?.desktop,
+    })
+  })
   app.get('/api/schema', (_req, res) => res.json(z.toJSONSchema(BatchSchema, { reused: 'ref' })))
   app.get('/api/projects', async (_req, res) => res.json(await library.list()))
   app.post('/api/projects', async (req, res) => {
@@ -197,7 +209,8 @@ export async function serve(options: ServerOptions = {}) {
   router.get('/agent', (_req, res) => {
     const command = process.execPath,
       args = [join(root, 'bin', 'cutline.mjs'), '-p', dir(res), 'mcp']
-    res.json({ mcpServers: { cutline: { command, args } } })
+    const env = process.env.CUTLINE_SPEECH ? { CUTLINE_SPEECH: process.env.CUTLINE_SPEECH } : undefined
+    res.json({ mcpServers: { cutline: { command, args, env } } })
   })
   router.get('/proposals', async (req, res) =>
     res.json(await listProposals(dir(res), req.query.all === 'true')),
@@ -403,7 +416,9 @@ export async function serve(options: ServerOptions = {}) {
   })
   const active = new Set<string>()
   const busy = (res: Response, key: string) =>
-    active.has(key) || [...active].some((k) => k.startsWith(recordingPath(dir(res), key)))
+    active.has(key) ||
+    [...active].some((k) => k.startsWith(recordingPath(dir(res), key))) ||
+    !!options.desktop?.recording(recordingPath(dir(res), key))
   router.get('/recording-info', async (_req, res) => res.json({ name: (await readProject(dir(res))).name }))
   router.post('/recordings', async (req, res) => {
     const request = RecordingSchema.parse(req.body)
@@ -422,12 +437,31 @@ export async function serve(options: ServerOptions = {}) {
     )
     res.status(204).end()
   })
+  if (options.desktop)
+    router.post('/recordings/:key/display', async (req, res) => {
+      if (!res.locals.desktop) return void res.sendStatus(403)
+      const key = String(req.params.key)
+      const display = options.desktop!.screen(req.get('X-Cutline-Display') ?? '')
+      const info = await ownedTake(dir(res), key, req.get('X-Cutline-Take'))
+      const folder = recordingPath(dir(res), key)
+      invariant(!busy(res, key) || display.owns(folder), 'The recording is busy')
+      invariant(
+        info.request.fps === display.settings.fps &&
+          !info.request.combined &&
+          info.request.sources.some((s) => s.source === 'screen' && s.container === 'mp4'),
+        'Invalid desktop recording',
+      )
+      await display.command(folder, req.body.action)
+      res.status(204).end()
+    })
   router.put('/recordings/:key/:source', async (req, res) => {
     const key = String(req.params.key),
       source = z.enum(sources).parse(req.params.source)
     const info = await ownedTake(dir(res), key, req.get('X-Cutline-Take'))
     const input = info.request.sources.find((f) => f.source === source)
     invariant(input, 'Unknown source')
+    if (source === 'screen')
+      invariant(!options.desktop?.recording(recordingPath(dir(res), key)), 'The display is being recorded.')
     const path = join(recordingPath(dir(res), key), source + '.' + input.container)
     const offset = z.coerce.number().int().min(0).parse(req.query.offset)
     invariant(!active.has(key) && !active.has(path), 'This recording is busy')

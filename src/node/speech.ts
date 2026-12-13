@@ -8,7 +8,7 @@ import { contentEnd, findClip, uid, invariant, type Project, type Track, type Cl
 import { checkRevision, revise } from '../core/edits'
 import { ingest } from './media'
 import { mediaPath, update } from './store'
-import { root } from './platform'
+import { root, speechPack } from './platform'
 import type { SpeechTask } from './speech-worker'
 
 export function speechReady() {
@@ -17,7 +17,7 @@ export function speechReady() {
     'kokoro/onnx/model_quantized.onnx',
     'whisper/onnx/decoder_model_merged_quantized.onnx',
     'whisper/onnx/encoder_model_quantized.onnx',
-  ].every((file) => existsSync(join(root, 'speech', file)))
+  ].every((file) => existsSync(join(speechPack, file)))
 }
 export type SpeechControl = { progress?: (percent: number) => void; signal?: AbortSignal }
 function processSpeech(task: SpeechTask, control: SpeechControl) {

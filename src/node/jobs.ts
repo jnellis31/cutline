@@ -72,6 +72,7 @@ export class ExportQueue {
       return
     }
     const child = (entry.child = fork(worker, [], {
+      windowsHide: true,
       execArgv: dev ? ['--import', 'tsx'] : [],
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
     }))

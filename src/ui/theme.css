@@ -647,3 +647,21 @@ button.icon-btn.dim:hover {
     animation-duration: 0.001s !important;
   }
 }
+
+.desktop-toast {
+  position: fixed;
+  z-index: 10000;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 20px #0005;
+  padding: 12px 20px;
+  font-size: 13px;
+  color: var(--text);
+}
+.desktop-toast[role='alert'] {
+  border-color: var(--accent);
+}

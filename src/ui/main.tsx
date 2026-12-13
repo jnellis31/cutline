@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
 import { type Project } from '../core/model'
-import { api, base, errorText } from './api'
+import { api, base, clientConfig, rememberProject, errorText } from './api'
 import { Logo, Spinner } from './common'
 import Workspace from './Workspace'
 import './theme.css'
@@ -16,11 +16,11 @@ function App() {
   const [error, setError] = useState('')
   useEffect(() => {
     async function load() {
-      const key =
-        new URLSearchParams(location.search).get('project') ||
-        (await api<{ project: string }>('/api/config')).project
+      const config = await clientConfig()
+      const key = new URLSearchParams(location.search).get('project') || config.project
       const p = await api<Project>(base(key))
       setData({ key, p })
+      void rememberProject(key).catch(() => {})
     }
     void load().catch((e) => setError(errorText(e)))
   }, [])

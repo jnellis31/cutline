@@ -1,7 +1,7 @@
 // Build relocatable distributions. Only the packaging machine needs npm and tar.
 // Runtime downloads are cached locally and checked against pinned digests on each run.
 import { createReadStream, createWriteStream, existsSync } from 'node:fs'
-import { readFile, mkdir, readdir, rm, rename, stat, writeFile } from 'node:fs/promises'
+import { copyFile, chmod, readFile, mkdir, readdir, rm, rename, stat, writeFile } from 'node:fs/promises'
 import { join, resolve, basename } from 'node:path'
 import { createHash } from 'node:crypto'
 import { pipeline } from 'node:stream/promises'
@@ -18,6 +18,7 @@ const targets = {
   'darwin-x64': '07b13722d558790fca20bb1ecf61bde24b7a4863111f7be77fc57251a407359a',
 }
 const args = process.argv.slice(2)
+const desktop = args.includes('--desktop-engine')
 const requested = args.filter((x) => !x.startsWith('--'))
 const buildFor = args.includes('--all')
   ? Object.keys(targets)
@@ -157,10 +158,34 @@ const common = [
   'package.json',
   'package-lock.json',
 ]
+// Use the same verified package selection and pinned runtime on desktop. The
+// writable workspace and optional speech pack live outside these resources.
+async function stageEngine(_target, produce) {
+  const base = resolve('src-tauri/engine')
+  await rm(base, { recursive: true, force: true })
+  await mkdir(base, { recursive: true })
+  async function add(src, path = src, filter = () => true) {
+    if (!filter(path)) return
+    if ((await stat(src)).isDirectory()) {
+      await mkdir(join(base, path), { recursive: true })
+      for (const item of (await readdir(src)).sort())
+        await add(join(src, item), path ? path + '/' + item : item, filter)
+    } else {
+      const output = join(base, path)
+      await mkdir(resolve(output, '..'), { recursive: true })
+      await copyFile(src, output)
+      await chmod(output, /(^|\/)(node|node.exe|ffmpeg|ffprobe|cutline.mjs)$/.test(path) ? 0o755 : 0o644)
+    }
+  }
+  await produce({ add })
+  console.log('Prepared Cutline desktop engine for ' + _target)
+}
+
 async function bundleTarget(target, dest) {
   const win = target.startsWith('win32'),
     mac = target.startsWith('darwin')
-  await zip(target.replace('win32', 'windows').replace('darwin', 'macOS'), async ({ put, add }) => {
+  const bundle = desktop ? stageEngine : zip
+  await bundle(target.replace('win32', 'windows').replace('darwin', 'macOS'), async ({ put, add }) => {
     for (const f of [...common, 'dist']) await add(f, f, (p) => !p.endsWith('.map'))
     await add(dest, '')
     for (const [key, entry] of Object.entries(lock)) {
@@ -178,6 +203,7 @@ async function bundleTarget(target, dest) {
         return !/^(node_modules|tests?|__tests__|\.github)(\/|$)/.test(rel) && !/[.](map|ts|mts|cts)$/.test(rel)
       })
     }
+    if (desktop) return
     if (win) {
       put('cutline.cmd', '@echo off\r\n"%~dp0runtime\\node.exe" "%~dp0bin\\cutline.mjs" %*\r\n')
       for (const [label, cmd] of [
@@ -209,6 +235,7 @@ async function bundleTarget(target, dest) {
     )
   })
 }
+if (desktop && buildFor.length !== 1) throw new Error('Choose one desktop target')
 if (!args.includes('--source-only')) {
   // Keep downloads and compression bounded on small machines.
   for (const target of buildFor) {
@@ -216,7 +243,7 @@ if (!args.includes('--source-only')) {
     if (!args.includes('--fetch')) await bundleTarget(target, dest)
   }
 }
-if (!args.includes('--fetch')) {
+if (!desktop && !args.includes('--fetch')) {
   if (args.includes('--media-sources')) {
     const { mediaSources } = await import('./media-sources.mjs')
     await mediaSources({ zip, download, digest, cache, targets: Object.keys(targets) })
@@ -226,8 +253,19 @@ if (!args.includes('--fetch')) {
       ...common,
       '.gitignore',
       '.prettierrc',
+      '.github/workflows/desktop.yml',
       'src',
       'scripts',
+      'src-tauri/Cargo.toml',
+      'src-tauri/Cargo.lock',
+      'src-tauri/build.rs',
+      'src-tauri/tauri.conf.json',
+      'src-tauri/Info.plist',
+      'src-tauri/Entitlements.plist',
+      'src-tauri/src',
+      'src-tauri/shell',
+      'src-tauri/icon.svg',
+      'src-tauri/icons',
       'test',
       'addons',
       'public',

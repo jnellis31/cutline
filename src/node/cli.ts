@@ -28,7 +28,7 @@ const program = new Command()
 program
   .name('cutline')
   .description('Cutline • local video editor, recorder, and review tools')
-  .version('1.0.0')
+  .version('1.1.0')
   .option('-p, --project <directory>', 'project directory or project.json')
   .option('--compact', 'emit one-line JSON')
 const directory = () => projectDir(program.opts().project ?? join(workspaces, 'horizon'))

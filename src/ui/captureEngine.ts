@@ -10,10 +10,12 @@ import {
 import { LocalTake } from './localTake'
 import { recordMix } from './recordMix'
 import type { Project } from '../core/model'
-import { api, ApiError, base, errorText } from './api'
+import { api, ApiError, base, desktop, errorText } from './api'
+import { desktopDisplay } from './desktopDisplay'
 
 export type CaptureConfig = {
   screen: boolean
+  nativeScreen?: boolean
   camera: boolean
   microphone: boolean
   system: boolean
@@ -43,7 +45,7 @@ export const names: Record<Source, string> = {
 }
 type StreamMap = Partial<Record<Source, MediaStream>>
 type Writer = {
-  recorder: MediaRecorder
+  recorder: Pick<MediaRecorder, 'state' | 'start' | 'pause' | 'resume' | 'stop'>
   source: Source
   container: 'webm' | 'mp4' | 'ogg'
   flushed: Promise<void>
@@ -287,7 +289,12 @@ export class CaptureEngine {
     this.agent = false
     if (!this.disposed) this.changed()
   }
+  private displayId?: string
+  private share?: AbortController
   private release() {
+    this.share?.abort()
+    this.share = undefined
+    this.displayId = undefined
     this.mix?.close()
     this.mix = undefined
     for (const stream of Object.values(this.streams)) {
@@ -343,10 +350,13 @@ export class CaptureEngine {
       return true
     }
     try {
-      if (!navigator.mediaDevices || typeof MediaRecorder === 'undefined')
+      if (
+        (!navigator.mediaDevices && (!config.nativeScreen || config.camera || config.microphone)) ||
+        typeof MediaRecorder === 'undefined'
+      )
         throw new Error('Recording requires a current browser on localhost or HTTPS.')
       if (config.screen) {
-        if (!navigator.mediaDevices.getDisplayMedia)
+        if (!config.nativeScreen && !navigator.mediaDevices.getDisplayMedia)
           throw new Error(
             'This browser cannot share the display. Select camera or microphone, or open Cutline in desktop Chrome or Edge.',
           )
@@ -360,7 +370,16 @@ export class CaptureEngine {
           surfaceSwitching: 'include',
           selfBrowserSurface: 'exclude',
         }
-        const display = await navigator.mediaDevices.getDisplayMedia(constraints)
+        if (config.nativeScreen) this.share = new AbortController()
+        let display: MediaStream
+        if (this.share) {
+          const screen = await desktopDisplay(config.height, config.fps, this.share.signal)
+          if (epoch === this.epoch) this.displayId = screen.id
+          display = screen.stream
+        } else
+          display = await navigator.mediaDevices.getDisplayMedia(
+            desktop && desktop.platform !== 'win32' ? { video: true, audio: config.system } : constraints,
+          )
         if (!add('screen', new MediaStream(display.getVideoTracks()))) {
           display.getAudioTracks().forEach((t) => t.stop())
           return
@@ -460,7 +479,56 @@ export class CaptureEngine {
     }
     if (w.bytes !== start + blob.size) throw new Error('Could not verify recording data on disk.')
   }
+  private displayWriter(id: string): Writer {
+    let state: RecordingState = 'inactive'
+    let changes = Promise.resolve()
+    let finish: () => void
+    const flushed = new Promise<void>((resolve) => {
+      finish = resolve
+    })
+    const change = (action: 'start' | 'pause' | 'resume' | 'stop') => {
+      const endpoint = this.recordUrl + '/display'
+      const headers = { 'X-Cutline-Display': id, 'X-Cutline-Take': this.takeToken }
+      changes = changes
+        .then(() => api<void>(endpoint, { action }, { headers }))
+        .catch((error) => {
+          this.failed = errorText(error)
+          if (!this.finalizing && !this.disposed) void this.stop()
+        })
+      if (action === 'stop') void changes.then(finish)
+    }
+    return {
+      source: 'screen',
+      container: 'mp4',
+      flushed,
+      bytes: 0,
+      buffered: 0,
+      pending: Promise.resolve(),
+      recorder: {
+        get state() {
+          return state
+        },
+        start: () => {
+          state = 'recording'
+          change('start')
+        },
+        pause: () => {
+          state = 'paused'
+          change('pause')
+        },
+        resume: () => {
+          state = 'recording'
+          change('resume')
+        },
+        stop: () => {
+          state = 'inactive'
+          change('stop')
+        },
+      },
+    }
+  }
   private writer(source: Source, stream = this.streams[source]!): Writer {
+    if (source === 'screen' && this.displayId) return this.displayWriter(this.displayId)
     const recorder = makeRecorder(stream, source, this.inputs)
     const container = recorder.mimeType.includes('mp4')
       ? 'mp4'
@@ -510,6 +578,7 @@ export class CaptureEngine {
       this.notify('countdown')
       this.captured = this.keys
       if (combined) {
+        if (this.displayId) throw new Error('Choose editable tracks when sharing the main display.')
         this.mix = recordMix(this.streams, options, this.inputs.fps, (err) => {
           if (this.epoch !== epoch || this.finalizing || !this.mix) return
           this.failed = 'Single video recording failed. ' + errorText(err)

@@ -746,3 +746,13 @@ body.presenter-body {
   background: black;
   border-radius: 9px;
 }
+
+.screen-mode {
+  margin-top: 10px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.screen-mode select {
+  width: auto;
+}

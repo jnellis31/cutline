@@ -25,7 +25,7 @@ import { Viewer } from './Viewer'
 import { Timeline } from './Timeline'
 import { Logo, Avatar, Pop, MenuItem, IconButton, Divider, Spinner } from './common'
 import { AgentPanel, Comments, VersionsPanel } from './Review'
-import { accepts } from './api'
+import { accepts, desktop } from './api'
 import { StudioContext, useStudio, useCreateSession, type Initial, type Panel } from './session'
 
 const EditTools = lazy(() => import('./EditTools'))
@@ -281,6 +281,17 @@ function SidePanel() {
 }
 function Shortcuts() {
   const s = useStudio()
+  useEffect(() => {
+    if (!desktop) return
+    const menu = (event: Event) => {
+      const action = (event as CustomEvent).detail
+      if (s.dialog) return
+      if (action === 'agent' || action === 'versions') s.show(action)
+      if (['new', 'projects', 'recorder', 'export', 'shortcuts'].includes(action)) s.open(action)
+    }
+    window.addEventListener('cutline-menu', menu)
+    return () => window.removeEventListener('cutline-menu', menu)
+  }, [s])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (s.dialog || e.defaultPrevented || e.isComposing) return

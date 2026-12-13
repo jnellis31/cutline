@@ -1,0 +1,92 @@
+name: Build desktop installers
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS-arm64, runner: macos-15 }
+          - { name: macOS-x64, runner: macos-15-intel }
+          - { name: windows-x64, runner: windows-2025 }
+          - { name: linux-x64, runner: ubuntu-22.04 }
+          - { name: linux-arm64, runner: ubuntu-22.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.22.1
+          package-manager-cache: false
+      - name: Install Linux build and playback libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev patchelf rpm gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav xvfb xauth dbus-x11
+      - name: Prepare the build
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          npm ci
+          npm run typecheck
+      - name: Build installers
+        run: npm run desktop:build -- --ci
+      - name: Verify Mac image and launch a copy from it
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir installer
+          dmg=src-tauri/target/release/bundle/dmg
+          cp "$dmg"/*.dmg "installer/Cutline-${{ matrix.name }}.dmg"
+          disk="$RUNNER_TEMP/Cutline Disk"
+          hdiutil verify installer/*.dmg
+          hdiutil attach -readonly -nobrowse -mountpoint "$disk" installer/*.dmg
+          trap 'hdiutil detach "$disk"' EXIT
+          test "$(readlink "$disk/Applications")" = /Applications
+          app="$RUNNER_TEMP/Cutline.app"
+          ditto "$disk/Cutline.app" "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          for key in NSCameraUsageDescription NSMicrophoneUsageDescription NSScreenCaptureUsageDescription; do
+            /usr/libexec/PlistBuddy -c "Print :$key" "$app/Contents/Info.plist"
+          done
+          node scripts/test-desktop.mjs "$app"
+      - name: Install Windows package for current user and launch
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory installer
+          $setup = Join-Path $PWD 'installer/Cutline-windows-x64-setup.exe'
+          Copy-Item src-tauri/target/release/bundle/nsis/*-setup.exe $setup
+          $location = Join-Path $env:RUNNER_TEMP 'Cutline'
+          $result = Start-Process -FilePath $setup -ArgumentList @('/S', "/D=$location") -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "Setup returned $($result.ExitCode)" }
+          node scripts/test-desktop.mjs "$location"
+      - name: Extract Linux package and launch on a virtual display
+        if: runner.os == 'Linux'
+        run: |
+          mkdir installer
+          cp src-tauri/target/release/bundle/deb/*.deb "installer/Cutline-${{ matrix.name }}.deb"
+          cp src-tauri/target/release/bundle/rpm/*.rpm "installer/Cutline-${{ matrix.name }}.rpm"
+          rpm -qp --requires installer/*.rpm
+          dpkg-deb --extract installer/*.deb "$RUNNER_TEMP/Cutline"
+          xvfb-run -a dbus-run-session -- node scripts/test-desktop.mjs "$RUNNER_TEMP/Cutline"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Cutline-${{ matrix.name }}
+          path: installer/*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

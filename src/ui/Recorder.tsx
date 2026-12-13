@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import type { Project } from '../core/model'
 import type { CaptureOptions, Command, Source } from '../core/capture'
-import { api, base, bytes, errorText, navigate, urlFor } from './api'
+import { api, base, bytes, desktop, errorText, navigate, urlFor } from './api'
 import { CaptureEngine, defaultCapture, names, type CaptureConfig, type RecordingResult } from './captureEngine'
 import { Logo, Modal, IconButton, Spinner, Toggle } from './common'
 import { pickFolder, type LocalTake } from './localTake'
@@ -295,7 +295,11 @@ export default function Recorder({
 }: RecorderProps) {
   const [, rerender] = useReducer((n) => n + 1, 0)
   const [script, setScript] = useState('')
-  const [config, setConfig] = useState<CaptureConfig>(defaultCapture)
+  const [config, setConfig] = useState<CaptureConfig>(() => ({
+    ...defaultCapture,
+    nativeScreen:
+      desktop?.nativeDisplay && (desktop.platform === 'linux' || !navigator.mediaDevices?.getDisplayMedia),
+  }))
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
   const [name, setName] = useState(
     'Recording ' +
@@ -326,10 +330,21 @@ export default function Recorder({
   const idle = state === 'idle' || state === 'error'
   const recording = state === 'recording' || state === 'paused'
   const active = engine.active
+  useEffect(() => {
+    if (!desktop || !active) return
+    const controller = new AbortController()
+    void fetch('/api/desktop/activity', { signal: controller.signal, headers: { 'X-Cutline': '1' } })
+      .then(async (r) => r.text())
+      .catch(() => {})
+    return () => controller.abort()
+  }, [active])
+  const openRecorder = (external: boolean) => {
+    void api('/api/desktop/recorder', { project: projectKey, external }).catch((e) => error(errorText(e)))
+  }
   const selected = (['screen', 'microphone', 'camera', 'system'] as Source[]).filter((key) => config[key])
   const showFormat = (config.screen || config.camera) && selected.length > 1
   const twoPictures = config.screen && config.camera
-  const singleAvailable = !twoPictures || canMixVideo
+  const singleAvailable = !(config.screen && config.nativeScreen) && (!twoPictures || canMixVideo)
   const combined = showFormat && single && singleAvailable
   const activeCorner = combined && twoPictures && corner === 'full' ? 'bottom-right' : corner
   const streams = engine.streams
@@ -574,7 +589,8 @@ export default function Recorder({
                 {settings.map((source) => {
                   const Icon = icons[source]
                   const stream = streams[source]
-                  const disabled = active || preparing || (source === 'system' && !config.screen)
+                  const disabled =
+                    active || preparing || (source === 'system' && (!config.screen || config.nativeScreen))
                   return (
                     <div className={'source-row' + (config[source] ? ' chosen' : '')} key={source}>
                       <button
@@ -608,6 +624,24 @@ export default function Recorder({
                   )
                 })}
               </div>
+              {desktop?.nativeDisplay && config.screen && (
+                <label className="field screen-mode">
+                  Screen source
+                  <select
+                    aria-label="Screen source"
+                    disabled={active || preparing}
+                    value={config.nativeScreen ? 'main' : 'picker'}
+                    onChange={(event) =>
+                      configure({ nativeScreen: event.target.value === 'main', system: false })
+                    }
+                  >
+                    <option value="main">Entire main display</option>
+                    {typeof navigator.mediaDevices?.getDisplayMedia === 'function' && (
+                      <option value="picker">System picker</option>
+                    )}
+                  </select>
+                </label>
+              )}
               {showFormat && (
                 <div role="group" aria-label="Recording format" className="rec-format">
                   <button
@@ -633,13 +667,17 @@ export default function Recorder({
                   ? 'Click in the preview to mark a screen target. Add zooms and labels in the editor.'
                   : combined
                     ? 'Save one playable video. Picture and sound are combined and cannot be separated later.'
-                    : !singleAvailable
-                      ? 'This browser supports separate tracks for screen and camera. Use desktop Chrome or Edge to combine them.'
-                      : state === 'armed'
-                        ? engine.keys.map((k) => names[k]).join(' · ') + ' will be saved separately.'
-                        : config.system
-                          ? 'Enable audio in the screen picker. Availability depends on your browser and operating system.'
-                          : 'Sources stay on this device. Each has its own editable track.'}
+                    : config.screen && config.nativeScreen && showFormat
+                      ? 'Record separate tracks here, then export a single video from Studio.'
+                      : showFormat && !singleAvailable
+                        ? 'This browser supports separate tracks for screen and camera. Use desktop Chrome or Edge to combine them.'
+                        : state === 'armed'
+                          ? engine.keys.map((k) => names[k]).join(' · ') + ' will be saved separately.'
+                          : config.screen && config.nativeScreen
+                            ? 'Main display shares video only. For tab audio, open the browser recorder.'
+                            : config.system
+                              ? 'Enable audio in the screen picker. Availability depends on your browser and operating system.'
+                              : 'Sources stay on this device. Each has its own editable track.'}
               </p>
               <Presenter engine={engine} text={script} update={setScript} />
             </div>
@@ -851,7 +889,24 @@ export default function Recorder({
                       : 'Preview your sources to enable control from a local AI agent.'}
                 </p>
               </div>
-              {!standalone && idle && (
+              {desktop && idle && !standalone && (
+                <button
+                  type="button"
+                  className="standalone-link"
+                  onClick={() => {
+                    openRecorder(false)
+                    onClose()
+                  }}
+                >
+                  Open Recorder window <ArrowUpRight size={14} />
+                </button>
+              )}
+              {desktop && idle && (
+                <button type="button" className="standalone-link" onClick={() => openRecorder(true)}>
+                  Record a browser tab instead <ArrowUpRight size={14} />
+                </button>
+              )}
+              {!desktop && !standalone && idle && (
                 <a
                   className="standalone-link"
                   href={'/record?project=' + projectKey}

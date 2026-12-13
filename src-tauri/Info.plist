@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>Include your camera as a presenter track when you select Camera in Cutline Recorder.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Record your voice when you select Microphone in Cutline Recorder.</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>Record a software demonstration when you explicitly share your screen.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Include application audio when you select system audio for a recording.</string>
+  <key>NSAppTransportSecurity</key>
+  <dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict>
+</plist>

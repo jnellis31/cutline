@@ -2,6 +2,10 @@
 
 Cutline's original software uses the [Apache License, Version 2.0](../LICENSE). The [notice](../NOTICE) accompanies it. The third-party components below retain their own licenses. Keep the upstream notices with the software. The ZIPs are unsigned application builds.
 
+## Desktop application
+
+The desktop shell uses Tauri 2, Wry and Rust, with the system WebKit or WebView2 runtime. The pinned dependency tree is in `src-tauri/Cargo.lock`. Each installed engine contains `DESKTOP-NOTICES.txt` with the crate versions, source links, authors and license notices for that platform. Supplemental upstream licenses live in `docs/licenses`. The desktop engine includes the same Node.js, FFmpeg, FFprobe and drawing packages as the corresponding portable edition.
+
 ## Application and portable runtime
 
 | Component | Version | Purpose | Package license |
@@ -26,7 +30,7 @@ The single-file recorder and offline review template embed their own copies of t
 
 ### Media tool sources
 
-The [v1.0.0 media source archive](https://github.com/jnellis31/cutline/releases/download/v1.0.0/Cutline-media-sources.zip) includes the FFmpeg source trees identified by the binary providers and the build metadata for each FFmpeg and FFprobe executable. Cutline runs these programs unmodified. The upstream FFmpeg packages use GPL-3.0-or-later. Their license files are next to the binaries in the platform packages.
+The [v1.1.0 media source archive](https://github.com/jnellis31/cutline/releases/download/v1.1.0/Cutline-media-sources.zip) includes the FFmpeg source trees identified by the binary providers and the build metadata for each FFmpeg and FFprobe executable. Cutline runs these programs unmodified. The upstream FFmpeg packages use GPL-3.0-or-later. Their license files are next to the binaries in the platform packages.
 
 | Platform | FFmpeg source | Build information |
 | --- | --- | --- |

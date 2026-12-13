@@ -1,6 +1,6 @@
 {
   "name": "cutline-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Local-first video editing, rendering and frame review for people and agents",
   "type": "module",
@@ -11,6 +11,9 @@
     "cutline": "./bin/cutline.mjs"
   },
   "scripts": {
+    "desktop:prepare": "node scripts/desktop.mjs prepare",
+    "desktop:dev": "node scripts/desktop.mjs dev",
+    "desktop:build": "node scripts/desktop.mjs build",
     "dev": "tsx src/node/cli.ts serve --dev",
     "start": "node bin/cutline.mjs serve",
     "cutline": "node bin/cutline.mjs",
@@ -39,6 +42,7 @@
     "@seankit/ffmpeg": "^9.0.2",
     "@seankit/ffprobe": "^9.0.2",
     "commander": "^15.1.0",
+    "content-disposition": "2.0.1",
     "express": "^5.3.0",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
@@ -48,6 +52,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.3",

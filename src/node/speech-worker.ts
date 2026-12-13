@@ -2,11 +2,10 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { open } from 'node:fs/promises'
 import { groupWords, type Cue, type Narration } from '../core/speech'
-import { root, run, ffmpeg, inputOptions, quiet, errorText } from './platform'
+import { speechPack as pack, run, ffmpeg, inputOptions, quiet, errorText } from './platform'
 
 // A short-lived process releases the entire model and its native thread pool
 // after each job. Only application-installed modules can be loaded here.
-const pack = join(root, 'speech')
 const requirePack = createRequire(join(pack, 'cutline-speech.json'))
 type Recognizer = (
   input: Float32Array,

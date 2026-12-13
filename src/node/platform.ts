@@ -15,6 +15,7 @@ export const root = resolve(
 export const ffmpeg = process.env.CUTLINE_FFMPEG || ffmpegBin || 'ffmpeg'
 export const ffprobe = process.env.CUTLINE_FFPROBE || probeBin || 'ffprobe'
 export const workspaces = resolve(process.env.CUTLINE_WORKSPACE || join(root, 'workspaces'))
+export const speechPack = resolve(process.env.CUTLINE_SPEECH || join(root, 'speech'))
 export const demo = join(root, 'examples', 'horizon')
 export const fonts = join(root, 'node_modules', '@fontsource', 'inter', 'files')
 export const inputOptions = [
