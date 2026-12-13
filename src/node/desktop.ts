@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
-import { lstat, readFile, rename, rm } from 'node:fs/promises'
+import { appendFile, lstat, readFile, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { pipeline } from 'node:stream/promises'
@@ -112,7 +112,10 @@ export class Desktop {
     this.timer = setInterval(() => this.report(), 250).unref()
   }
   private report() {
-    const busy = this.active.size > 0 || !!this.jobs?.running
+    const busy =
+      this.active.size > 0 ||
+      !!this.jobs?.running ||
+      Array.from(this.displays.values()).some((display) => display.busy)
     if (busy !== this.busy) {
       this.busy = busy
       this.send({ type: 'busy', value: busy })
@@ -125,6 +128,24 @@ export class Desktop {
   }
 
   guard = (req: Request, res: Response, next: NextFunction) => {
+    if (process.env.CUTLINE_LAUNCH_DIAGNOSTICS) {
+      // Never write the ticket, credentials or project names to the log.
+      const page = req.path.startsWith('/launch/')
+        ? 'launch'
+        : req.path === '/api/config'
+          ? 'config'
+          : req.path === '/api/desktop/preferences'
+            ? 'preferences'
+            : req.path === '/'
+              ? 'index'
+              : 'resource'
+      res.once('finish', () => {
+        if (page !== 'resource' || res.statusCode >= 400)
+          void appendFile(join(dirname(workspaces), 'launch.log'), page + ' ' + res.statusCode + '\n').catch(
+            () => {},
+          )
+      })
+    }
     res.set('Cache-Control', 'no-store')
     if (
       req.headers.host !== '127.0.0.1:' + this.port ||

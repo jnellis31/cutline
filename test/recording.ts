@@ -57,8 +57,27 @@ export async function captureTest(page: Page, url: string, dir: string, output: 
   await page.getByRole('switch', { name: 'Capture System audio' }).click()
   await page.getByRole('combobox', { name: 'Save to' }).selectOption('append')
   await page.getByRole('combobox', { name: 'Countdown' }).selectOption('0')
+  const previous = page.viewportSize()
+  const preview = page.getByRole('button', { name: 'Preview sources' })
+  for (const [width, height] of [
+    [1080, 704],
+    [820, 550],
+    [390, 640],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const bounds = await preview.boundingBox()
+    assert(
+      bounds &&
+        bounds.y >= 0 &&
+        bounds.y + bounds.height <= height &&
+        bounds.x >= 0 &&
+        bounds.x + bounds.width <= width,
+      'Capture controls must be visible at ' + width + ' × ' + height,
+    )
+  }
+  if (previous) await page.setViewportSize(previous)
   await shot('recorder')
-  await page.getByRole('button', { name: 'Preview sources' }).click()
+  await preview.click()
   await page.getByRole('button', { name: 'Start recording' }).waitFor()
   await page.getByRole('switch', { name: 'Allow agent control' }).click()
   await page.getByText('Enabled for this take.', { exact: false }).waitFor()

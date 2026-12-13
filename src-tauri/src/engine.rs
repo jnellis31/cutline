@@ -91,6 +91,10 @@ pub struct Engine {
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 impl Engine {
     pub fn launch(dir: &Path, data: &Path) -> Result<(Self, String, mpsc::Receiver<Event>)> {
+        // Tauri canonicalizes its resources. Normal Windows drive paths work
+        // with Node's ES module resolver and native addon loaders.
+        #[cfg(windows)]
+        let dir = dunce::simplified(dir);
         let executable = dir
             .join("runtime")
             .join(if cfg!(windows) { "node.exe" } else { "node" });
@@ -102,7 +106,7 @@ impl Engine {
         fs::create_dir_all(&workspace)?;
         let mut command = Command::new(executable);
         command
-            .arg(entry)
+            .arg("dist/desktop-main.mjs")
             .current_dir(dir)
             .env_remove("NODE_OPTIONS")
             .env_remove("NODE_PATH")
@@ -263,11 +267,16 @@ pub fn listen(app: AppHandle, rx: mpsc::Receiver<Event>) {
                 }
                 Event::Save { id, name } => {
                     let handle = app.clone();
-                    let dialog = app
+                    let mut dialog = app
                         .dialog()
                         .file()
                         .set_title("Save from Cutline")
                         .set_file_name(&name);
+                    if let Ok(directory) = app.path().download_dir() {
+                        if directory.is_dir() {
+                            dialog = dialog.set_directory(directory);
+                        }
+                    }
                     dialog.save_file(move |file| {
                         let value = file
                             .and_then(|f| f.into_path().ok())

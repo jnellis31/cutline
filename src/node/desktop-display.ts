@@ -1,4 +1,5 @@
-import { openSync, closeSync } from 'node:fs'
+import { constants, createWriteStream, openSync } from 'node:fs'
+import { pipeline } from 'node:stream/promises'
 import { join } from 'node:path'
 import type { Response } from 'express'
 import { z } from 'zod'
@@ -46,6 +47,9 @@ export class DisplayShare {
       `scale=-2:'2*trunc(min(ih,${this.settings.height})/2)':flags=fast_bilinear`,
     ]
   }
+  get busy() {
+    return !!this.folder && !this.ended
+  }
   owns(folder: string) {
     return !this.ended && this.folder === folder
   }
@@ -82,39 +86,47 @@ export class DisplayShare {
       process.platform === 'darwin'
         ? ['-c:v', 'h264_videotoolbox', '-allow_sw', '1', '-q:v', '70']
         : ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '17', '-tune', 'zerolatency', '-threads', '3']
-    const descriptor = openSync(join(folder, 'screen.h264'), first ? 'wx' : 'a', 0o600)
-    const child = (() => {
-      try {
-        return launch(
-          ffmpeg,
-          [
-            ...this.input(this.settings.fps),
-            '-r',
-            fps,
-            '-fps_mode',
-            'cfr',
-            '-pix_fmt',
-            'yuv420p',
-            ...codec,
-            '-g',
-            fps,
-            '-bf',
-            '0',
-            '-flush_packets',
-            '1',
-            '-f',
-            'h264',
-            'pipe:1',
-          ],
-          { stdio: ['pipe', descriptor, 'pipe'] },
-        )
-      } finally {
-        closeSync(descriptor)
-      }
-    })()
-    child.stdin!.on('error', () => {})
+    // Keep the file descriptor in the engine. If it exits unexpectedly,
+    // the encoder loses its only output pipe and cannot keep recording.
+    const file = join(folder, 'screen.h264')
+    const flags =
+      constants.O_WRONLY |
+      constants.O_NOFOLLOW |
+      (first ? constants.O_CREAT | constants.O_EXCL : constants.O_APPEND)
+    const output = createWriteStream(file, { fd: openSync(file, flags, 0o600) })
+    const child = launch(
+      ffmpeg,
+      [
+        '-nostdin',
+        ...this.input(this.settings.fps),
+        '-r',
+        fps,
+        '-fps_mode',
+        'cfr',
+        '-pix_fmt',
+        'yuv420p',
+        ...codec,
+        '-g',
+        fps,
+        '-bf',
+        '0',
+        '-flush_packets',
+        '1',
+        '-f',
+        'h264',
+        'pipe:1',
+      ],
+      { stdio: ['ignore', 'pipe', 'pipe'] },
+    )
     let stopping = false
-    const done = completion(child, 'Screen recording')
+    const encoding = completion(child, 'Screen recording').catch((error) => {
+      if (!stopping || (child.exitCode !== 255 && child.signalCode !== 'SIGINT')) throw error
+    })
+    const writing = pipeline(child.stdout!, output).catch((error) => {
+      child.kill('SIGKILL')
+      throw error
+    })
+    const done = Promise.all([encoding, writing])
     const stop = async () => {
       if (!stopping) {
         stopping = true
@@ -123,8 +135,6 @@ export class DisplayShare {
       const timer = setTimeout(() => child.kill('SIGKILL'), 3000).unref()
       try {
         await done
-      } catch (error) {
-        if (child.exitCode !== 255 && child.signalCode !== 'SIGINT') throw error
       } finally {
         clearTimeout(timer)
       }

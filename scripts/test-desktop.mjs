@@ -29,6 +29,7 @@ if (existsSync(profile)) throw new Error('Refusing to test against existing app 
 const env = {
   ...process.env,
   HOME: home,
+  CUTLINE_LAUNCH_DIAGNOSTICS: '1',
   XDG_DATA_HOME: data,
   XDG_CONFIG_HOME: join(home, 'config'),
   XDG_CACHE_HOME: join(home, 'cache'),
@@ -66,6 +67,25 @@ try {
     const frame = command('-p', project, 'frame', '112f', join(home, 'test.png'), '--height', '180')
     assert.equal((await readFile(frame.file)).subarray(1, 4).toString(), 'PNG')
     console.log('Rendered an actual frame using the installed binaries.')
+  } catch (error) {
+    console.error(
+      'Profile created:',
+      existsSync(profile),
+      'Project copied:',
+      existsSync(join(profile, 'workspaces/horizon/project.json')),
+    )
+    if (existsSync(join(profile, 'launch.log')))
+      console.error((await readFile(join(profile, 'launch.log'), 'utf8')).slice(-2400))
+    if (windows) {
+      const diagnostic =
+        'Get-Process cutline,msedgewebview2,node -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,MainWindowTitle | Format-Table'
+      try {
+        execFileSync('powershell.exe', ['-NoProfile', '-Command', diagnostic], { stdio: 'inherit' })
+      } catch {
+        /* no processes left */
+      }
+    }
+    throw error
   } finally {
     child.kill()
     const timer = setTimeout(() => child.kill('SIGKILL'), 4000)

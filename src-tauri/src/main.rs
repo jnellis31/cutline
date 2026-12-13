@@ -82,7 +82,7 @@ fn open_window(app: &AppHandle, label: &str, path: &str) -> Result<()> {
     let location = engine::url(port, path)?;
     let recorder = label == "recorder";
     let (width, height) = if recorder {
-        (1080.0, 730.0)
+        (1080.0, 850.0)
     } else {
         (1440.0, 920.0)
     };
@@ -128,6 +128,7 @@ fn open_window(app: &AppHandle, label: &str, path: &str) -> Result<()> {
         .on_new_window(|_, _| NewWindowResponse::Deny)
         .on_page_load(|window, payload| {
             if matches!(payload.event(), PageLoadEvent::Finished) {
+                startup_log(window.app_handle(), "Page load finished");
                 let _ = window.show();
             }
         });
@@ -216,11 +217,32 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 fn data_dir(app: &AppHandle) -> Result<PathBuf> {
     Ok(app.path().app_local_data_dir()?)
 }
+// Optional local startup diagnostics omit launch URLs, session tokens,
+// device names and project contents.
+fn startup_log(app: &AppHandle, message: &str) {
+    if std::env::var_os("CUTLINE_LAUNCH_DIAGNOSTICS").is_none() {
+        return;
+    }
+    use std::io::Write;
+    if let Ok(dir) = data_dir(app) {
+        let _ = std::fs::create_dir_all(&dir);
+        if let Ok(mut log) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(dir.join("launch.log"))
+        {
+            let _ = writeln!(log, "{message}");
+        }
+    }
+}
 fn start(app: &AppHandle) -> Result<()> {
+    startup_log(app, "Starting engine");
     let dir = app.path().resource_dir()?.join("engine");
     let (engine, path, rx) = Engine::launch(&dir, &data_dir(app)?)?;
+    startup_log(app, "Local engine ready");
     app.manage(engine);
     open_window(app, "main", &path)?;
+    startup_log(app, "Studio window created");
     engine::listen(app.clone(), rx);
     Ok(())
 }
@@ -295,6 +317,7 @@ fn main() {
         .on_menu_event(menu_event)
         .setup(|app| {
             if let Err(error) = start(app.handle()) {
+                startup_log(app.handle(), &format!("Launch error: {error}"));
                 let handle = app.handle().clone();
                 app.dialog()
                     .message(format!("Could not start Cutline.\n\n{error}"))
