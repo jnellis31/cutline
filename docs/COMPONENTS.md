@@ -1,6 +1,6 @@
 # Bundled components
 
-This is an inventory of the local build. Keep upstream notices with the software. The ZIPs are unsigned application builds. Use your company's distribution review process before redistributing binaries, codecs, model weights, synthesized audio or example media.
+Cutline's original software uses the [Apache License, Version 2.0](../LICENSE). The [notice](../NOTICE) accompanies it. The third-party components below retain their own licenses. Keep the upstream notices with the software. The ZIPs are unsigned application builds.
 
 ## Application and portable runtime
 
@@ -23,6 +23,16 @@ See [the lockfile](../package-lock.json) for pinned package artifacts, integrity
 The source packaging script `scripts/portable.mjs` downloads Node from its versioned distribution directory and compares the raw files with platform-specific SHA-256 values. The platform packages come from the lockfile and are matched against its integrity records. For the FFmpeg executables see `node_modules/@seankit/ffmpeg-PLATFORM/BUILDINFO.json` and the corresponding `ffprobe` directory inside the portable edition. These include upstream build information and source references. The application launches these executables as separate processes. The executable paths can be overridden independently with `CUTLINE_FFMPEG` and `CUTLINE_FFPROBE`.
 
 The single-file recorder and offline review template embed their own copies of the browser libraries, Inter and the accompanying notices at the bottom of the HTML. They use the browser's built-in media APIs. The standalone recorder contains no FFmpeg or inference runtime.
+
+### Media tool sources
+
+The [v1.0.0 media source archive](https://github.com/jnellis31/cutline/releases/download/v1.0.0/Cutline-media-sources.zip) includes the FFmpeg source trees identified by the binary providers and the build metadata for each FFmpeg and FFprobe executable. Cutline runs these programs unmodified. The upstream FFmpeg packages use GPL-3.0-or-later. Their license files are next to the binaries in the platform packages.
+
+| Platform | FFmpeg source | Build information |
+| --- | --- | --- |
+| Linux x64 and ARM64 | [7adfbe40dc](https://github.com/FFmpeg/FFmpeg/tree/7adfbe40dcde598f93a6963d2f7b22cd75202ccc) | [FFmpeg-Builds, October 31](https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/5031c6f1082414e53688d39e521849905071070d) |
+| Windows x64 | [9.0.2](https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz) | [Gyan's essentials build](https://www.gyan.dev/ffmpeg/builds/) |
+| macOS Intel and Apple silicon | [9.0.2](https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz) | [Martin Riedl's build scripts](https://git.martin-riedl.de/ffmpeg/build-script/src/commit/6a611e19870e197bc37c6e4c7fccddebd3715466) |
 
 ## Optional English speech pack
 

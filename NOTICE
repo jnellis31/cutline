@@ -1,0 +1,12 @@
+Cutline Studio and Cutline Recorder
+Copyright 2026 the Cutline contributors
+https://github.com/jnellis31/cutline
+
+Cutline's original software is licensed under the Apache License, Version 2.0.
+The license does not replace the terms of third-party software, fonts, models,
+or other assets. It does not transfer ownership of a user's recordings.
+
+See docs/COMPONENTS.md for the component inventory and docs/ARTWORK.md for
+the origins of the demonstration media. The portable applications include
+upstream notices alongside the distributed components, including Node.js,
+FFmpeg and FFprobe. The standalone recorder includes its notices in the HTML.

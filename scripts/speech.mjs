@@ -95,6 +95,24 @@ async function install() {
   await rm(backup, { recursive: true, force: true })
 }
 async function bundle() {
+  const notices = [
+    [
+      'ONNX-Runtime-LICENSE.txt',
+      'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.21.0/LICENSE',
+      '2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c',
+    ],
+    [
+      'ONNX-Runtime-ThirdPartyNotices.txt',
+      'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.21.0/ThirdPartyNotices.txt',
+      '8c06e8cff286a4a117b3b246a4c7da68428a144af757823db50e3d6520941ec6',
+    ],
+    [
+      'LGPL-3.0.txt',
+      'https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/LGPL-3.0-only.txt',
+      '996af0513df21f7496288951c41428a03c174e9e4a9d63665c57d670f845ccb1',
+    ],
+  ]
+  for (const [name, url, hash] of notices) await download([url], join(cache, 'licenses', name), hash)
   const z = new ZipFile()
   await mkdir('releases', { recursive: true })
   const file = 'releases/Cutline-speech.zip'
@@ -105,11 +123,19 @@ async function bundle() {
       a.name.localeCompare(b.name),
     )) {
       const path = folder + '/' + item.name
+      if (path === 'speech/licenses') continue
       if (item.isDirectory()) await add(path)
       else if (item.isFile() && !path.endsWith('.map'))
         z.addFile(path, path, { mode: 0o100644, mtime: new Date('2026-12-01T00:00:00Z') })
     }
   }
+  const opts = { mode: 0o100644, mtime: new Date('2026-12-01T00:00:00Z') }
+  // An installed release can be repacked. Replace only the notices generated here.
+  for (const [name] of notices) z.addFile(join(cache, 'licenses', name), 'speech/licenses/' + name, opts)
+  z.addFile('node_modules/@seankit/ffmpeg/LICENSE', 'speech/licenses/GPL-3.0.txt', opts)
+  z.addFile('LICENSE', 'speech/licenses/Apache-2.0.txt', opts)
+  z.addFile('NOTICE', 'speech/licenses/NOTICE', opts)
+  z.addFile('docs/COMPONENTS.md', 'speech/licenses/COMPONENTS.md', opts)
   await add('speech')
   z.end()
   await done

@@ -3,9 +3,9 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 
 const logo = 'data:image/svg+xml;base64,' + (await readFile('public/brand/cutline.svg')).toString('base64')
 const font = await readFile('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
-const licenses = []
-for (const dep of ['@fontsource-variable/inter', 'react', 'react-dom', 'lucide-react'])
-  licenses.push(await readFile('node_modules/' + dep + '/LICENSE', 'utf8'))
+const licenses = [await readFile('NOTICE', 'utf8'), await readFile('LICENSE', 'utf8')]
+for (const dep of ['@fontsource-variable/inter', 'react', 'react-dom', 'scheduler', 'lucide-react', 'zod'])
+  licenses.push(dep + '\n' + (await readFile('node_modules/' + dep + '/LICENSE', 'utf8')))
 
 async function page(entry, title, body = '') {
   const { outputFiles } = await build({

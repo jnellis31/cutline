@@ -39,6 +39,11 @@ try {
       ? run('tar', ['-xf', resolve('releases', name), '-C', dir])
       : run('unzip', ['-qo', resolve('releases', name), '-d', dir])
   await extract(zip, stage)
+  for (const name of ['LICENSE', 'NOTICE']) {
+    assert.equal(await readFile(join(app, name), 'utf8'), await readFile(name, 'utf8'))
+  }
+  const recorderHTML = await readFile(join(app, 'dist/recorder/Cutline Recorder.html'), 'utf8')
+  assert(recorderHTML.includes('Apache License') && recorderHTML.includes('Cutline contributors'))
   if (!win) {
     const result = await run(join(app, 'cutline'), ['doctor'], options)
     assert.match(result.stdout, /ffmpeg version/)
@@ -132,6 +137,14 @@ try {
   console.log('✓ packaged MCP, editor and recorder routes, worker and download')
   if (process.argv.includes('--speech')) {
     await extract('Cutline-speech.zip', app)
+    for (const notice of [
+      'Apache-2.0.txt',
+      'ONNX-Runtime-LICENSE.txt',
+      'ONNX-Runtime-ThirdPartyNotices.txt',
+      'LGPL-3.0.txt',
+      'GPL-3.0.txt',
+    ])
+      assert((await readFile(join(app, 'speech/licenses', notice))).length > 500)
     assert.equal((await command('voices')).installed, true)
     await command('transcribe', 'voice-1', '-o', 'auto.vtt')
     const cue = await readFile(join(stage, 'auto.vtt'), 'utf8')

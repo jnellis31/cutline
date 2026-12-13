@@ -82,7 +82,7 @@ The [history measurement](history-benchmark.json) used twelve archived cuts of a
 ## Package and move
 
 ```sh
-npm run portable -- --all
+npm run portable -- --all --media-sources
 npm run test:portable
 npm run speech:build
 npm run test:portable -- --speech
@@ -90,7 +90,7 @@ npm run test:portable -- --speech
 
 The packager needs npm dependencies, tar and network access for the initial pinned downloads. It caches them in `tmp/portable-cache` and validates hashes on reuse. Without `--all` it builds the host target. Explicit target names are `linux-x64`, `linux-arm64`, `darwin-x64`, `darwin-arm64` and `win32-x64`. Linux packages use glibc. The Linux/macOS smoke test uses unzip. The Windows test uses tar. The smoke test extracts to a temporary path containing spaces outside the source tree and uses only the packaged runtime and application.
 
-The source ZIP omits installed packages, project workspaces, private takes, speech weights, test results and built releases. Verify the SHA-256 values in `releases/SHA256SUMS.txt` after transfer. To update the checksums and source ZIP after adding optional files, run `node scripts/portable.mjs --source-only`. The installed application needs a writable project directory. Back up `workspaces` and any separately installed `speech` folder before replacing an existing installation.
+The source ZIP omits installed packages, project workspaces, private takes, speech weights, test results and built releases. The `--media-sources` option with `--all` also builds a separate ZIP of pinned media tool sources and build metadata. It checks the packaged FFmpeg and FFprobe executable hashes against their manifests. Verify the SHA-256 values in `releases/SHA256SUMS.txt` after transfer. To update the checksums and source ZIP after adding optional files, run `node scripts/portable.mjs --source-only`. The installed application needs a writable project directory. Back up `workspaces` and any separately installed `speech` folder before replacing an existing installation.
 
 The optional `npm run tour -- --capture --samples --export` workflow rebuilds a narrated tutorial with a clean Xvfb display, Chrome and the speech add-on. It drives a sample copy of Studio through Playwright, records it via the MCP display session and submits an edit with a proposals-only client. It builds an editable project around the take. Use a fresh output folder for each export and move a prior `tmp/tour/take` before starting another recording.
 

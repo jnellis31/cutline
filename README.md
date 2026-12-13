@@ -1,18 +1,25 @@
 # Cutline
 
+[Download Studio and Recorder](https://github.com/jnellis31/cutline/releases/latest) · [Standalone recorder](https://github.com/jnellis31/cutline/releases/latest/download/Cutline-Recorder.html) · [Download the 65-second tour](https://github.com/jnellis31/cutline/releases/latest/download/Cutline-tour.mp4)
+
 Cutline is a local video editor, screen recorder and review workspace. An agent can work through JSON, the command line or an MCP client. Reviewers can watch the cut, draw on frames, compare proposals and return feedback. There is no built-in language model or external account requirement. Connect the agent you choose.
 
 ![Cutline reviewing the sample launch video](docs/images/review.png)
 
 ## Start here
 
-**Portable edition**  
+### Portable edition
+
+Choose the ZIP for your computer from the [latest release](https://github.com/jnellis31/cutline/releases/latest). The packages include the runtime, media tools and example project. The builds are unsigned. Back up your `workspaces` folder before replacing a previous installation.
+
 Extract the entire platform ZIP to a writable folder. Open **Open Studio** for the editor or **Open Recorder** for the recorder. On Linux, run `./Open\ Studio.sh` or `./Open\ Recorder.sh` from the extracted folder. The launcher runs a local server and opens your default browser. Keep its terminal open during use. Stop it with Ctrl+C. Use a current desktop Chrome or Edge for screen capture.
 
-**Recorder by itself**  
-Open **Cutline Recorder.html** directly in a desktop browser. Choose your screen, microphone, camera and optional system audio. Keep **Editable tracks** for editing or choose **Single video** for a playable recording with sound and an optional presenter inset. Click **Preview sources** to grant access. Record, stop and download the result. Open the `.take.zip` in Studio through the project menu to keep any step markers. When available, **Choose folder** streams long takes to a directory on disk.
+### Recorder by itself
 
-**From source**  
+Download the [recorder HTML file](https://github.com/jnellis31/cutline/releases/latest/download/Cutline-Recorder.html) and open it in desktop Chrome or Edge. Choose your screen, microphone, camera and optional system audio. Keep **Editable tracks** for editing or choose **Single video** for a playable recording with sound and an optional presenter inset. Click **Preview sources** to grant access. Record, stop and download the result. Open the `.take.zip` in Studio through the project menu to keep any step markers. When available, **Choose folder** streams long takes to a directory on disk.
+
+### From source
+
 Use Node 22.12 or newer with npm. The lockfile selects the media tools for your platform.
 
 ```sh
@@ -89,3 +96,7 @@ Choose **Add → Voiceover** to generate English narration and sentence-timed ca
 - [Architecture, tests and performance](docs/ENGINEERING.md)
 - [Demo artwork and audio](docs/ARTWORK.md)
 - [Bundled components](docs/COMPONENTS.md)
+
+## License
+
+Cutline's original software is licensed under the [Apache License, Version 2.0](LICENSE). See the [notice](NOTICE) and [component inventory](docs/COMPONENTS.md) for third-party terms. Cutline does not claim rights in your recordings or exports.

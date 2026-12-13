@@ -129,7 +129,10 @@ async function zip(name, produce) {
         await add(join(src, item), path ? path + '/' + item : item, filter)
     } else {
       const exec = /(^|\/)(node|node.exe|ffmpeg|ffprobe|cutline.mjs)$/.test(path)
-      z.addFile(src, 'Cutline/' + path, { ...opts(exec), compress: !/[.](mp4|jpg|png|woff2|zip)$/.test(path) })
+      z.addFile(src, 'Cutline/' + path, {
+        ...opts(exec),
+        compress: !/[.](mp4|jpg|png|woff2|zip|gz|xz)$/.test(path),
+      })
     }
   }
   try {
@@ -144,7 +147,16 @@ async function zip(name, produce) {
   }
   console.log(basename(file) + '  ' + ((await stat(file)).size / 2 ** 20).toFixed(1) + ' MiB')
 }
-const common = ['examples', 'docs', 'README.md', 'bin', 'package.json', 'package-lock.json']
+const common = [
+  'examples',
+  'docs',
+  'README.md',
+  'LICENSE',
+  'NOTICE',
+  'bin',
+  'package.json',
+  'package-lock.json',
+]
 async function bundleTarget(target, dest) {
   const win = target.startsWith('win32'),
     mac = target.startsWith('darwin')
@@ -205,6 +217,10 @@ if (!args.includes('--source-only')) {
   }
 }
 if (!args.includes('--fetch')) {
+  if (args.includes('--media-sources')) {
+    const { mediaSources } = await import('./media-sources.mjs')
+    await mediaSources({ zip, download, digest, cache, targets: Object.keys(targets) })
+  }
   await zip('source', async ({ add }) => {
     for (const f of [
       ...common,

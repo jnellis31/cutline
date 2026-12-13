@@ -61,5 +61,11 @@
     "tsx": "^4.23.16",
     "typescript": "5.9",
     "vite": "^7.3.8"
-  }
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jnellis31/cutline.git"
+  },
+  "homepage": "https://github.com/jnellis31/cutline#readme"
 }
