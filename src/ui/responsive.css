@@ -1,0 +1,555 @@
+@media (min-width: 1580px) {
+  .studio {
+    --header: 68px;
+  }
+  .topbar {
+    padding: 0 26px;
+  }
+  .panel-head {
+    height: 57px;
+  }
+  .comment-copy p {
+    font-size: 13.5px;
+  }
+  .comment-card {
+    padding-block: 20px 22px;
+  }
+  .timeline {
+    --label: 178px;
+    --tool-h: 49px;
+  }
+  .timeline .track-label {
+    padding-left: 21px;
+  }
+}
+@media (max-width: 1270px) {
+  .topbar {
+    padding: 0 16px;
+    gap: 15px;
+  }
+  .avatar-stack,
+  .team-group > .divider {
+    display: none;
+  }
+  .team-group {
+    gap: 10px;
+  }
+  .project-group {
+    gap: 6px;
+  }
+  .saved-icon {
+    display: none;
+  }
+  .panel-head {
+    gap: 17px;
+  }
+}
+@media (max-width: 1110px) {
+  .studio {
+    --sidebar: 306px;
+    --header: 58px;
+    --controls: 54px;
+  }
+  .topbar {
+    gap: 14px;
+  }
+  .project-group .wordmark > span {
+    display: none;
+  }
+  .project-group .divider {
+    margin: 0 5px;
+  }
+  .mode-switch button {
+    min-width: 60px;
+    padding: 0 11px;
+  }
+  .team-group .export-action,
+  .team-group .share-action {
+    padding: 0 10px;
+  }
+  .panel-head {
+    padding: 0 13px 0 17px;
+    gap: 14px;
+  }
+  .side-tab {
+    font-size: 12.5px;
+  }
+  .composer-section {
+    padding: 12px;
+  }
+  .comment-card {
+    padding-inline: 16px;
+  }
+  .comment-copy {
+    padding-left: 40px;
+  }
+  .comment-copy p {
+    font-size: 12.5px;
+  }
+  .comment-head {
+    gap: 7px;
+  }
+  .comment-head strong {
+    font-size: 12.5px;
+  }
+}
+@media (max-height: 780px) {
+  .studio {
+    --header: 56px;
+    --controls: 50px;
+  }
+  .stage {
+    margin-top: 15px;
+  }
+  .timeline {
+    --tool-h: 41px;
+    --ruler-h: 34px;
+    --padding: 10px;
+    --track-gap: 4px;
+  }
+  .tick span {
+    top: 6px;
+  }
+  .comment-card {
+    padding-block: 12px 14px;
+  }
+  .comment-filters {
+    padding-block: 7px 0;
+  }
+  .comment-actions {
+    margin-top: 7px;
+  }
+  .panel-head {
+    height: 47px;
+  }
+  .composer-section {
+    padding-bottom: 13px;
+    padding-top: 8px;
+  }
+  .composer {
+    padding-block: 10px 8px;
+    gap: 7px;
+  }
+}
+@container (max-width:870px) {
+  .timeline {
+    --label: 146px;
+  }
+  .track-label,
+  .time-head {
+    padding: 0 8px 0 11px;
+  }
+  .track-label {
+    font-size: 12px;
+  }
+  .track-type {
+    margin-right: 4px;
+  }
+  .track-label button.tiny.icon-btn {
+    width: 20px;
+  }
+  .playback-controls {
+    padding: 0 15px;
+    gap: 8px;
+  }
+  .transport-buttons,
+  .viewer-tools {
+    gap: 2px;
+  }
+  .timeline-tools {
+    padding-inline: 9px;
+  }
+  .timeline-tools .row {
+    gap: 1px;
+  }
+  .timeline .right-tools .timeline-zoom {
+    width: 68px;
+  }
+  .timeline-tools .divider {
+    margin-inline: 4px;
+  }
+  .time-readout {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+@container (max-width:730px) {
+  .timeline {
+    --label: 123px;
+  }
+  .track-label .lock-btn,
+  .timeline .extra-tool,
+  .viewer-tools .viewer-settings {
+    display: none;
+  }
+  .timeline .track-row .clip-title {
+    padding: 0 6px;
+    gap: 4px;
+  }
+  .clip .clip-title svg {
+    display: none;
+  }
+  .viewer-tools .icon-btn {
+    width: 26px;
+  }
+  .time-readout {
+    font-size: 11px;
+  }
+  .timeline-tools .right-tools .divider {
+    display: none;
+  }
+  .transport-buttons .play-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+@container (max-width:595px) {
+  .timeline {
+    --label: 91px;
+  }
+  .timeline-tools {
+    gap: 2px;
+    padding: 0 6px;
+  }
+  .timeline-tools .icon-btn {
+    width: 26px;
+  }
+  .timeline-tools .right-tools .timeline-zoom {
+    width: 44px;
+  }
+  .timeline-tools .add-btn {
+    margin-left: 2px;
+    padding: 0 5px;
+  }
+  .timeline-tools .add-btn span,
+  .timeline-tools .left-tools .divider,
+  .tracks-add svg:first-child,
+  .track-label .track-type,
+  .timeline .right-tools .snap-btn,
+  .transport-buttons .jump-cut,
+  .viewer-tools .cc {
+    display: none;
+  }
+  .track-label {
+    font-size: 11.5px;
+    padding-inline: 7px;
+  }
+  .time-readout .time-sep,
+  .time-readout .total {
+    display: none;
+  }
+  .playback-controls {
+    padding-inline: 10px;
+  }
+  .stage {
+    margin: 12px 10px 0;
+  }
+}
+@media (max-width: 930px) {
+  .team-group .share-action .button-label,
+  .team-group .record-action .button-label,
+  .mode-switch button svg {
+    display: none;
+  }
+  .team-group .share-action {
+    width: 34px;
+    padding: 0;
+  }
+  .record-action {
+    width: 25px;
+  }
+  .mode-switch button {
+    font-size: 12px;
+    min-width: 52px;
+  }
+  .topbar {
+    gap: 10px;
+  }
+}
+@media (max-width: 780px) {
+  .panel {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 31;
+    width: min(365px, 100vw);
+    box-shadow: -10px 0 40px #0006;
+  }
+  .panel-blanket {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #0005;
+    z-index: 30;
+  }
+  .topbar {
+    display: flex;
+    gap: 8px;
+    padding: 0 11px;
+  }
+  .project-group {
+    flex: 1;
+  }
+  .mode-switch {
+    margin-left: auto;
+  }
+  .project-group .divider,
+  .version-chip {
+    display: none;
+  }
+  .project-name {
+    font-size: 12px;
+  }
+  .team-group {
+    gap: 6px;
+  }
+  .team-group .export-action {
+    padding: 0 8px;
+  }
+  .team-group .button-label {
+    display: none;
+  }
+  .viewer .stage {
+    margin-inline: 12px;
+  }
+}
+@media (max-width: 530px) {
+  .mode-switch button svg {
+    display: block;
+  }
+  .mode-switch button {
+    min-width: 33px;
+    padding: 0 7px;
+  }
+  .mode-switch button span {
+    display: none;
+  }
+  .project-group .wordmark img {
+    width: 24px;
+    height: 24px;
+  }
+  .team-group .share-action {
+    display: none;
+  }
+  .team-group .export-action {
+    min-height: 32px;
+  }
+  .timeline {
+    --track-h: 32px;
+    --video-h: 44px;
+    --padding: 9px;
+    --track-gap: 4px;
+  }
+  .time-readout {
+    font-size: 10px;
+  }
+  .open-panel.icon-btn {
+    top: 8px;
+    right: 8px;
+  }
+  .viewer .blank span {
+    display: none;
+  }
+  .viewer .blank strong {
+    font-size: 14px;
+  }
+  .viewer .ink-tools {
+    transform: translateX(-50%) scale(0.8);
+  }
+  .modal-body {
+    padding: 16px;
+  }
+  .modal-footer {
+    padding: 14px 16px;
+  }
+}
+@media (max-height: 610px) {
+  .timeline {
+    --track-h: 25px;
+    --video-h: 32px;
+    --padding: 5px;
+    --track-gap: 3px;
+    --tool-h: 36px;
+  }
+  .studio {
+    --header: 49px;
+    --controls: 43px;
+  }
+  .stage {
+    margin-top: 7px;
+  }
+  .timeline {
+    max-height: 45vh;
+  }
+  .comment-card {
+    padding-block: 10px;
+  }
+}
+@media (min-width: 781px) and (min-height: 810px) {
+  .timeline.five-tracks:not(.collapsed) {
+    height: calc(
+      var(--tool-h) + var(--ruler-h) + (var(--track-h) + var(--track-gap)) * 4 + var(--video-h) +
+        var(--padding) + 1px
+    );
+  }
+}
+@media (max-width: 780px) and (orientation: portrait) and (min-height: 640px) {
+  .studio {
+    --header: 54px;
+    --controls: 48px;
+    --stage-h: min(calc((100vw - 24px) / var(--aspect) + 12px), 35dvh);
+  }
+  .workspace {
+    flex-direction: column;
+  }
+  .with-panel .suite {
+    flex: none;
+    height: calc(var(--stage-h) + var(--controls) + 82px);
+  }
+  .with-panel.edit .suite {
+    height: calc(var(--stage-h) + var(--controls) + 142px);
+  }
+  .with-panel:has(.timeline.collapsed) .suite {
+    height: calc(var(--stage-h) + var(--controls) + 36px);
+  }
+  .with-panel .panel {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    position: relative;
+    inset: auto;
+    box-shadow: none;
+    border: 0;
+    border-top: 1px solid var(--border);
+    z-index: 2;
+  }
+  .with-panel .panel-blanket {
+    display: none;
+  }
+  .panel-head {
+    height: 44px;
+    padding-inline: 16px 12px;
+    gap: 23px;
+  }
+  .panel-head .side-tab {
+    font-size: 13px;
+  }
+  .comment-card {
+    padding: 11px 16px 12px;
+  }
+  .comment-copy p {
+    font-size: 13px;
+  }
+  .comment-filters {
+    padding: 7px 14px 2px 16px;
+  }
+  .comment-actions {
+    margin-top: 6px;
+  }
+  .composer-section {
+    padding: 6px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  .composer {
+    gap: 5px;
+    padding: 10px 12px 8px;
+  }
+  .composer textarea {
+    height: 30px;
+    min-height: 30px;
+  }
+  .composer:focus-within textarea {
+    height: 52px;
+  }
+  .viewer .stage {
+    margin: 12px 12px 0;
+  }
+  .viewer.maximized .stage {
+    margin: 0;
+  }
+  .viewer-tools .cc {
+    display: inline-flex;
+  }
+  .viewer-tools .speed-btn {
+    min-width: 34px;
+    padding: 3px;
+  }
+  .viewer-tools .speed-btn svg {
+    display: none;
+  }
+  .timeline {
+    --track-h: 32px;
+    --track-gap: 4px;
+    --video-h: 42px;
+    --tool-h: 35px;
+    --ruler-h: 33px;
+    --padding: 6px;
+  }
+  .with-panel .timeline:not(.collapsed) {
+    height: 142px !important;
+  }
+  .with-panel.review .timeline:not(.collapsed) {
+    height: 82px !important;
+    --label: 0px;
+    margin-inline: 12px;
+    background: var(--bg);
+    border: 0;
+  }
+  .with-panel .time-resizer,
+  .with-panel.review .timeline:not(.collapsed) :is(.timeline-tools, .track-label, .time-head) {
+    display: none;
+  }
+  .with-panel.review .timeline:not(.collapsed) .track-row.time-row {
+    background: var(--bg);
+  }
+  .with-panel.review .timeline:not(.collapsed) .all-tracks:has(.track-video) .track-row:not(.track-video) {
+    display: none;
+  }
+  .with-panel.review .timeline:not(.collapsed) .timeline-scroll {
+    scrollbar-width: none;
+  }
+  .with-panel.review .timeline .tick span {
+    top: 3px;
+  }
+  .with-panel.review .timeline .playhead {
+    z-index: 10;
+  }
+  .viewer .blank .row {
+    margin-top: 3px;
+  }
+  .studio:not(.with-panel) .timeline:not(.collapsed) {
+    flex: 1;
+    min-height: 130px;
+    max-height: 54dvh;
+  }
+  .studio:not(.with-panel) .viewer:not(.maximized) {
+    flex: 0 0 min(56dvh, calc(var(--stage-h) + var(--controls) + 35px));
+  }
+  .team-group .share-action {
+    display: flex;
+    width: 30px;
+    min-height: 32px;
+  }
+  .peek-strip {
+    top: 10px;
+    left: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .with-panel.edit .timeline-tools:has(.range-label) .right-tools .timeline-zoom {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  .viewer-tools .speed-btn,
+  .timeline-tools .right-tools .timeline-zoom {
+    display: none;
+  }
+  .topbar {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .team-group {
+    gap: 4px;
+  }
+}

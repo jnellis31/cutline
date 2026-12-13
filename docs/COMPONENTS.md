@@ -1,0 +1,41 @@
+# Bundled components
+
+This is an inventory of the local build. Keep upstream notices with the software. The ZIPs are unsigned application builds. Use your company's distribution review process before redistributing binaries, codecs, model weights, synthesized audio or example media.
+
+## Application and portable runtime
+
+| Component | Version | Purpose | Package license |
+| --- | --- | --- | --- |
+| Node.js | 22.22.1 | Server, command line and export workers in the portable editions | Node and dependency notices in `runtime/LICENSE` |
+| `@seankit/ffmpeg` and `@seankit/ffprobe` | 9.0.2 | Local child processes for media import, rendering, audio and capture | GPL-3.0-or-later |
+| `@napi-rs/canvas` | 1.2.1 | Server-side 2D drawing with Skia | MIT |
+| `@fontsource-variable/inter` and `@fontsource/inter` | 5.3.2 | Interface, preview and render fonts | OFL-1.1 |
+| React and React DOM | 19.3.1 | Browser interface | MIT |
+| Lucide React | 1.91.0 | Icons | ISC with additional notices in the package |
+| Express | 5.3.0 | Loopback server | MIT |
+| `@modelcontextprotocol/sdk` | 1.32.2 | MCP tools over stdio | MIT |
+| Commander | 15.1.0 | CLI | MIT |
+| Zod | 4.6.7 | Validation and JSON Schema | MIT |
+| yauzl and yazl | 3.4.0 and 3.3.1 | Project and take ZIP handling | MIT |
+
+See [the lockfile](../package-lock.json) for pinned package artifacts, integrity strings and transitive dependencies. The source edition pins development tools for TypeScript, bundling, formatting and browser tests. Browser executables are supplied by the operator. The portable edition includes only the runtime, prepared web and command-line bundles, selected native packages, fonts, examples, documentation and runtime dependencies.
+
+The source packaging script `scripts/portable.mjs` downloads Node from its versioned distribution directory and compares the raw files with platform-specific SHA-256 values. The platform packages come from the lockfile and are matched against its integrity records. For the FFmpeg executables see `node_modules/@seankit/ffmpeg-PLATFORM/BUILDINFO.json` and the corresponding `ffprobe` directory inside the portable edition. These include upstream build information and source references. The application launches these executables as separate processes. The executable paths can be overridden independently with `CUTLINE_FFMPEG` and `CUTLINE_FFPROBE`.
+
+The single-file recorder and offline review template embed their own copies of the browser libraries, Inter and the accompanying notices at the bottom of the HTML. They use the browser's built-in media APIs. The standalone recorder contains no FFmpeg or inference runtime.
+
+## Optional English speech pack
+
+The speech pack is a separate download. Model checksums and revision IDs in `addons/speech/models.json` in the source edition pin the selected assets. The matching `addons/speech/package-lock.json` pins runtime packages. The complete installed inventory is in `speech/cutline-speech.json`. No model is downloaded at inference time.
+
+| Component | Purpose | Package or model-card license |
+| --- | --- | --- |
+| `onnx-community/Kokoro-82M-v1.0-ONNX` | Quantized narration model and selected voice data | Apache-2.0 per model card |
+| `Xenova/whisper-base.en` | Quantized English speech recognition | Apache-2.0 per model card |
+| `kokoro-js` 1.2.1, `phonemizer` 1.2.1 | Speech synthesis and phoneme preparation | Apache-2.0 |
+| `@huggingface/transformers` 3.8.1 | Local inference support | Apache-2.0 |
+| `onnxruntime-node` 1.21.0 | CPU model execution | MIT |
+| `sharp` 0.34.5 and platform packages | Transformers dependency | Apache-2.0, separate native licenses including libvips |
+
+See `speech/kokoro/README.md`, `speech/whisper/README.md` and the individual packages under `speech/node_modules` for notices and model descriptions. [Artwork and audio](ARTWORK.md) identifies the synthetic example materials. Neither the example company nor the people shown in its review threads are real customers.
+

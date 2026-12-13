@@ -1,0 +1,218 @@
+[
+  {
+    "combined": false,
+    "saveMs": 1265,
+    "stats": [
+      {
+        "second": 0,
+        "tabHeapMiB": 6.77,
+        "serviceAndTestRssMiB": 249.98
+      },
+      {
+        "second": 5,
+        "tabHeapMiB": 5.84,
+        "serviceAndTestRssMiB": 242.82
+      },
+      {
+        "second": 10,
+        "tabHeapMiB": 5.03,
+        "serviceAndTestRssMiB": 213.42
+      },
+      {
+        "second": 15,
+        "tabHeapMiB": 5.44,
+        "serviceAndTestRssMiB": 216.42
+      },
+      {
+        "second": 20,
+        "tabHeapMiB": 5.17,
+        "serviceAndTestRssMiB": 217.8
+      },
+      {
+        "second": 25,
+        "tabHeapMiB": 4.94,
+        "serviceAndTestRssMiB": 220.3
+      },
+      {
+        "second": 30,
+        "tabHeapMiB": 5.36,
+        "serviceAndTestRssMiB": 222.67
+      },
+      {
+        "second": 35,
+        "tabHeapMiB": 5.02,
+        "serviceAndTestRssMiB": 223.17
+      },
+      {
+        "second": 40,
+        "tabHeapMiB": 4.73,
+        "serviceAndTestRssMiB": 224.55
+      },
+      {
+        "second": 45,
+        "tabHeapMiB": 5.16,
+        "serviceAndTestRssMiB": 227.05
+      },
+      {
+        "second": 50,
+        "tabHeapMiB": 4.84,
+        "serviceAndTestRssMiB": 229.17
+      },
+      {
+        "second": 55,
+        "tabHeapMiB": 5.2,
+        "serviceAndTestRssMiB": 230.8
+      },
+      {
+        "second": 60,
+        "tabHeapMiB": 4.93,
+        "serviceAndTestRssMiB": 230.8
+      }
+    ],
+    "clips": [
+      {
+        "kind": "video",
+        "width": 1280,
+        "height": 720,
+        "seconds": 65.03,
+        "bytes": 599120,
+        "packets": [
+          {
+            "codec_name": "vp8",
+            "nb_read_packets": "1953"
+          }
+        ],
+        "proxy": false
+      },
+      {
+        "kind": "video",
+        "width": 1814,
+        "height": 1020,
+        "seconds": 65.06740000000224,
+        "bytes": 2667241,
+        "packets": [
+          {
+            "codec_name": "vp8",
+            "nb_read_packets": "1881"
+          }
+        ],
+        "proxy": false
+      },
+      {
+        "kind": "audio",
+        "seconds": 64.974,
+        "bytes": 1306975,
+        "packets": [
+          {
+            "codec_name": "opus",
+            "nb_read_packets": "1083"
+          }
+        ],
+        "proxy": false
+      },
+      {
+        "kind": "audio",
+        "seconds": 65.036,
+        "bytes": 1306989,
+        "packets": [
+          {
+            "codec_name": "opus",
+            "nb_read_packets": "1084"
+          }
+        ],
+        "proxy": false
+      }
+    ]
+  },
+  {
+    "combined": true,
+    "saveMs": 854,
+    "stats": [
+      {
+        "second": 0,
+        "tabHeapMiB": 6.77,
+        "serviceAndTestRssMiB": 240.05
+      },
+      {
+        "second": 5,
+        "tabHeapMiB": 6.02,
+        "serviceAndTestRssMiB": 240.05
+      },
+      {
+        "second": 10,
+        "tabHeapMiB": 5.27,
+        "serviceAndTestRssMiB": 240.18
+      },
+      {
+        "second": 15,
+        "tabHeapMiB": 4.88,
+        "serviceAndTestRssMiB": 240.18
+      },
+      {
+        "second": 20,
+        "tabHeapMiB": 5.32,
+        "serviceAndTestRssMiB": 240.18
+      },
+      {
+        "second": 25,
+        "tabHeapMiB": 5.04,
+        "serviceAndTestRssMiB": 240.3
+      },
+      {
+        "second": 30,
+        "tabHeapMiB": 5.42,
+        "serviceAndTestRssMiB": 240.3
+      },
+      {
+        "second": 35,
+        "tabHeapMiB": 5.07,
+        "serviceAndTestRssMiB": 240.3
+      },
+      {
+        "second": 40,
+        "tabHeapMiB": 4.88,
+        "serviceAndTestRssMiB": 240.3
+      },
+      {
+        "second": 45,
+        "tabHeapMiB": 5.35,
+        "serviceAndTestRssMiB": 240.43
+      },
+      {
+        "second": 50,
+        "tabHeapMiB": 4.99,
+        "serviceAndTestRssMiB": 240.43
+      },
+      {
+        "second": 55,
+        "tabHeapMiB": 5.34,
+        "serviceAndTestRssMiB": 240.43
+      },
+      {
+        "second": 60,
+        "tabHeapMiB": 5.46,
+        "serviceAndTestRssMiB": 240.43
+      }
+    ],
+    "clips": [
+      {
+        "kind": "video",
+        "width": 1814,
+        "height": 1020,
+        "seconds": 65.063,
+        "bytes": 4656658,
+        "packets": [
+          {
+            "codec_name": "vp8",
+            "nb_read_packets": "1953"
+          },
+          {
+            "codec_name": "opus",
+            "nb_read_packets": "1084"
+          }
+        ],
+        "proxy": false
+      }
+    ]
+  }
+]

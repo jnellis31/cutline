@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "name": "Horizon essentials",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "brand": { "accent": "#7765eb", "logo": "horizon/media/horizon.png" },
+  "music": { "file": "horizon/media/afterglow.mp3", "volume": 0.2, "duck": 0.34 },
+  "scenes": [
+    {
+      "type": "card",
+      "backdrop": "horizon/media/alpenglow.png",
+      "title": "Horizon essentials",
+      "subtitle": "Your first project board",
+      "duration": 3
+    },
+    {
+      "type": "clip",
+      "file": "horizon/media/walkthrough-0.mp4",
+      "voiceover": { "file": "horizon/media/voice1.wav" },
+      "chapter": "Check the dashboard",
+      "steps": [
+        {
+          "start": 0,
+          "end": 2.87,
+          "x": 0.365,
+          "y": 0.49,
+          "zoom": 1.35,
+          "caption": "Start your morning with one view of every project,"
+        },
+        {
+          "start": 2.87,
+          "end": 5.04,
+          "x": 0.575,
+          "y": 0.69,
+          "spotlight": { "width": 0.65, "height": 0.076 },
+          "label": "Project progress",
+          "caption": "and see what needs your attention."
+        }
+      ]
+    },
+    {
+      "type": "clip",
+      "file": "horizon/media/walkthrough-1.mp4",
+      "voiceover": { "file": "horizon/media/voice2.wav" },
+      "chapter": "Move a task",
+      "steps": [
+        {
+          "start": 0,
+          "end": 2.27,
+          "x": 0.35,
+          "y": 0.55,
+          "spotlight": { "width": 0.207, "height": 0.17 },
+          "caption": "Open a board, assign a task,"
+        },
+        {
+          "start": 2.27,
+          "end": 4.9,
+          "x": 0.46,
+          "y": 0.53,
+          "zoom": 1.31,
+          "caption": "and move work forward with a single drag."
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "title": "Try it in your workspace",
+      "subtitle": "Open a board and move your first task.",
+      "duration": 3
+    }
+  ]
+}

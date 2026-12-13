@@ -1,0 +1,16 @@
+{
+  "os": "linux",
+  "arch": "x64",
+  "node": "v22.22.1",
+  "seconds": 7200,
+  "titles": 18000,
+  "snapshots": 12,
+  "jsonBytes": 26926772,
+  "compressedBytesIncludingIndexes": 2735669,
+  "savedPercent": 89.84,
+  "listMs": {
+    "json": 1416.355,
+    "fromDiskIndexes": 7.135,
+    "fromMemoryIndexes": 0.673
+  }
+}

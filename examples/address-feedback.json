@@ -1,0 +1,18 @@
+{
+  "revision": 5,
+  "author": "Studio agent",
+  "note": "Extend the opening, enlarge the dashboard and lower music under narration",
+  "operations": [
+    {"op":"clip.set","id":"title-0","changes":{"duration":225}},
+    {"op":"clip.set","id":"shot-0","changes":{"duration":225}},
+    {"op":"clip.set","id":"shot-1","changes":{"start":225,"sourceStart":0.5,"duration":195}},
+    {"op":"clip.set","id":"title-1","changes":{"start":225,"duration":66,"fadeIn":10,"fadeOut":10}},
+    {"op":"walkthrough.add","id":"metrics","clip":"shot-1","steps":[
+      {"start":290,"end":410,"x":0.575,"y":0.49,"zoom":1.37}
+    ]},
+    {"op":"audio.duck","id":"soundtrack","sourceTrack":"voice","level":0.56,"attack":8,"release":15},
+    {"op":"comment.reply","id":"note-intro","reply":{"author":"Studio agent","body":"I held the opening for 15 more frames. The first cut is now at 7.5 seconds."}},
+    {"op":"comment.reply","id":"note-screen","reply":{"author":"Studio agent","body":"The headline clears before a 1.37× zoom onto the three metrics. Please check their size at 00:12."}},
+    {"op":"comment.reply","id":"note-music","reply":{"author":"Studio agent","body":"I lowered the score during each voiceover and let it rise between lines. How does the balance sound now?"}}
+  ]
+}

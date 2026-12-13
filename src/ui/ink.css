@@ -1,0 +1,71 @@
+.draw-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #0003);
+}
+.draw-layer.drawing {
+  pointer-events: all;
+  cursor: crosshair;
+  touch-action: none;
+}
+.ink-tools {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 13px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #1c1d22ed;
+  border: 1px solid #ffffff1f;
+  border-radius: 10px;
+  box-shadow: 0 8px 22px #0003;
+  padding: 4px 6px;
+  cursor: default;
+}
+.ink-tools .ink {
+  height: 15px;
+  width: 15px;
+  border-radius: 50%;
+  margin: 4px;
+}
+.ink-tools .ink.chosen {
+  box-shadow:
+    0 0 0 2px #212127,
+    0 0 0 3px white;
+}
+.ink-tools .divider {
+  background: #484950;
+}
+.ink-tools .complete-draw {
+  color: var(--ok);
+}
+@media (max-width: 530px) {
+  .ink-tools {
+    top: 6px;
+    gap: 0;
+    padding: 4px;
+  }
+  .ink-tools .icon-btn {
+    width: 26px;
+    height: 26px;
+  }
+  .ink-tools .ink {
+    height: 12px;
+    width: 12px;
+  }
+  .ink-tools .divider {
+    margin: 0 3px;
+  }
+}
+@media (max-width: 360px) {
+  .ink-tools .ink:nth-of-type(6),
+  .ink-tools .ink:nth-of-type(8) {
+    display: none;
+  }
+}

@@ -1,0 +1,93 @@
+[
+  {
+    "key": "kokoro",
+    "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+    "rev": "1939ad2a8e416c0acfeecc08a694d14ef25f2231",
+    "path": "README.md",
+    "sha256": "b8fd888b4782f4d4ae85e2f1587cafd727037f4f138f72429ef1bd5908c0e9d8"
+  },
+  {
+    "key": "kokoro",
+    "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+    "rev": "1939ad2a8e416c0acfeecc08a694d14ef25f2231",
+    "path": "config.json",
+    "sha256": "df34b4f930b23447cd4dc410fabfb42eb3f24e803e6c3f97d618fb359380a36f"
+  },
+  {
+    "key": "kokoro",
+    "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+    "rev": "1939ad2a8e416c0acfeecc08a694d14ef25f2231",
+    "path": "tokenizer.json",
+    "sha256": "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34"
+  },
+  {
+    "key": "kokoro",
+    "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+    "rev": "1939ad2a8e416c0acfeecc08a694d14ef25f2231",
+    "path": "tokenizer_config.json",
+    "sha256": "be1cb066d6ef6b074b3f15e6a6dd21ac88ff3cdaedf325f0aaed686c70f75d20"
+  },
+  {
+    "key": "kokoro",
+    "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+    "rev": "1939ad2a8e416c0acfeecc08a694d14ef25f2231",
+    "path": "onnx/model_quantized.onnx",
+    "sha256": "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478"
+  },
+  {
+    "key": "whisper",
+    "model": "Xenova/whisper-base.en",
+    "rev": "95bf40a508535962c6483ead40270b2e32267508",
+    "path": "README.md",
+    "sha256": "444cd20b11429689798ce0868a820d0aee386bc8cc8f5638f8b6235299fd3763"
+  },
+  {
+    "key": "whisper",
+    "model": "Xenova/whisper-base.en",
+    "rev": "95bf40a508535962c6483ead40270b2e32267508",
+    "path": "config.json",
+    "sha256": "5c390f2c6ba84ddeb7e362cd8b2123832911407850174e64d7081ccc36df2d64"
+  },
+  {
+    "key": "whisper",
+    "model": "Xenova/whisper-base.en",
+    "rev": "95bf40a508535962c6483ead40270b2e32267508",
+    "path": "generation_config.json",
+    "sha256": "1e57ed56ad1bd7f08a49ece7fe7daada674573805a35f8bdbbe68380aab5b1ee"
+  },
+  {
+    "key": "whisper",
+    "model": "Xenova/whisper-base.en",
+    "rev": "95bf40a508535962c6483ead40270b2e32267508",
+    "path": "preprocessor_config.json",
+    "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+  },
+  {
+    "key": "whisper",
+    "model": "Xenova/whisper-base.en",
+    "rev": "95bf40a508535962c6483ead40270b2e32267508",
+    "path": "tokenizer.json",
+    "sha256": "c6ee8f089220a5b1188f6426456772572671c6141ae007eecb83c6a8349f5deb"
+  },
+  {
+    "key": "whisper",
+    "model": "Xenova/whisper-base.en",
+    "rev": "95bf40a508535962c6483ead40270b2e32267508",
+    "path": "tokenizer_config.json",
+    "sha256": "e082c1ad251541bf277967a703252cddd4bb37a71a43737e03d050c22ec08238"
+  },
+  {
+    "key": "whisper",
+    "model": "Xenova/whisper-base.en",
+    "rev": "95bf40a508535962c6483ead40270b2e32267508",
+    "path": "onnx/encoder_model_quantized.onnx",
+    "sha256": "d0d4e59e2842617b39787cece73d7e8f76f99b1697d3386c0e682eca2269f4a1"
+  },
+  {
+    "key": "whisper",
+    "model": "Xenova/whisper-base.en",
+    "rev": "95bf40a508535962c6483ead40270b2e32267508",
+    "path": "onnx/decoder_model_merged_quantized.onnx",
+    "sha256": "a25afc5858a20aabb7652cb2d555996ebe10691a69bbdb423d5073d52f060325"
+  }
+]

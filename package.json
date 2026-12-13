@@ -1,0 +1,65 @@
+{
+  "name": "cutline-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first video editing, rendering and frame review for people and agents",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "cutline": "./bin/cutline.mjs"
+  },
+  "scripts": {
+    "dev": "tsx src/node/cli.ts serve --dev",
+    "start": "node bin/cutline.mjs serve",
+    "cutline": "node bin/cutline.mjs",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-concurrency=1 test/*.test.ts",
+    "test:ui": "tsx test/ui.ts",
+    "test:capture": "tsx test/screen-capture.ts",
+    "test:portable": "node scripts/test-portable.mjs",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.{mjs,ts}\" \"test/**/*.ts\" \"bin/*.mjs\" vite.config.ts index.html record.html",
+    "check": "npm run typecheck && npm run build && npm test && npm run test:ui",
+    "demo": "tsx scripts/demo.ts",
+    "portable": "npm run build && node scripts/portable.mjs",
+    "benchmark": "tsx scripts/benchmark.ts",
+    "recorder": "node bin/cutline.mjs recorder",
+    "recorder:build": "node scripts/recorder.mjs",
+    "speech:build": "node scripts/speech.mjs",
+    "predev": "node scripts/recorder.mjs",
+    "tour": "tsx scripts/tour.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/inter": "^5.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/canvas": "^1.2.1",
+    "@seankit/ffmpeg": "^9.0.2",
+    "@seankit/ffprobe": "^9.0.2",
+    "commander": "^15.1.0",
+    "express": "^5.3.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vite": "^7.3.8"
+  }
+}

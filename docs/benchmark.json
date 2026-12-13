@@ -1,0 +1,111 @@
+{
+  "machine": {
+    "os": "linux",
+    "arch": "x64",
+    "cpus": 10,
+    "model": "Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz",
+    "ramGiB": 11.1,
+    "node": "v22.22.1",
+    "ffmpeg": "ffmpeg version n9.0.2-39-g7adfbe40dc-20261031 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "renders": [
+    {
+      "name": "Screen recording",
+      "pipeline": "native",
+      "size": [
+        1920,
+        1080
+      ],
+      "frames": 210,
+      "seconds": 7,
+      "elapsed": 1.126,
+      "fps": 186.5,
+      "realtime": 6.22,
+      "bytes": 1036123
+    },
+    {
+      "name": "Screen and presenter layout",
+      "pipeline": "native",
+      "size": [
+        1920,
+        1080
+      ],
+      "frames": 210,
+      "seconds": 7,
+      "elapsed": 1.517,
+      "fps": 138.4,
+      "realtime": 4.61,
+      "bytes": 1076476
+    },
+    {
+      "name": "Presenter with animated instructions",
+      "pipeline": "sparse",
+      "graphicsUpdates": 37,
+      "size": [
+        1920,
+        1080
+      ],
+      "frames": 210,
+      "seconds": 7,
+      "elapsed": 1.986,
+      "fps": 105.72,
+      "realtime": 3.52,
+      "bytes": 1123403
+    },
+    {
+      "name": "Presenter with instructions, canvas reference",
+      "pipeline": "canvas",
+      "size": [
+        1920,
+        1080
+      ],
+      "frames": 210,
+      "seconds": 7,
+      "elapsed": 6.74,
+      "fps": 31.16,
+      "realtime": 1.04,
+      "bytes": 993543
+    },
+    {
+      "name": "Screen and presenter after 70 cuts",
+      "pipeline": "native",
+      "size": [
+        1920,
+        1080
+      ],
+      "frames": 140,
+      "seconds": 4.666667,
+      "elapsed": 1.339,
+      "fps": 104.57,
+      "realtime": 3.49,
+      "bytes": 811992
+    },
+    {
+      "name": "Animated product video",
+      "pipeline": "sparse",
+      "graphicsUpdates": 488,
+      "size": [
+        1920,
+        1080
+      ],
+      "frames": 1200,
+      "seconds": 40,
+      "elapsed": 16.502,
+      "fps": 72.72,
+      "realtime": 2.42,
+      "bytes": 6788120
+    }
+  ],
+  "index": {
+    "clips": 50000,
+    "seeks": 100000,
+    "found": 397024,
+    "buildMs": 62.98,
+    "meanQueryMicroseconds": 0.9
+  },
+  "thumbnails": {
+    "seconds": 119,
+    "count": 12,
+    "elapsedMs": 471
+  }
+}
