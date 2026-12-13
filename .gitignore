@@ -1,0 +1,30 @@
+# Build products, downloaded runtimes and local configuration
+node_modules/
+dist/
+releases/
+tmp/
+test-results/
+/speech/
+.DS_Store
+*.log
+.env*
+
+# Projects and recordings can also be created outside workspaces/.
+workspaces/
+.projects/
+.proposals/
+.takes/
+.cutline-*
+project.json
+take.json
+inbox/
+media/
+versions/
+exports/
+*.take.zip
+*.webm
+
+# Only the bundled fictional project belongs in version control.
+!/examples/horizon/project.json
+!/examples/horizon/media/
+!/examples/horizon/versions/
