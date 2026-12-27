@@ -17,7 +17,7 @@ The desktop shell uses Tauri 2, Wry and Rust, with the system WebKit or WebView2
 | React and React DOM | 19.3.1 | Browser interface | MIT |
 | Lucide React | 1.91.0 | Icons | ISC with additional notices in the package |
 | Express | 5.3.0 | Loopback server | MIT |
-| `@modelcontextprotocol/sdk` | 1.32.2 | MCP tools over stdio | MIT |
+| `@modelcontextprotocol/sdk` | 1.32.2 | MCP tools over Streamable HTTP and stdio | MIT |
 | Commander | 15.1.0 | CLI | MIT |
 | Zod | 4.6.7 | Validation and JSON Schema | MIT |
 | yauzl and yazl | 3.4.0 and 3.3.1 | Project and take ZIP handling | MIT |
@@ -30,7 +30,7 @@ The single-file recorder and offline review template embed their own copies of t
 
 ### Media tool sources
 
-The [v1.2.0 media source archive](https://github.com/jnellis31/cutline/releases/download/v1.2.0/Cutline-media-sources.zip) includes the FFmpeg source trees identified by the binary providers and the build metadata for each FFmpeg and FFprobe executable. Cutline runs these programs unmodified. The upstream FFmpeg packages use GPL-3.0-or-later. Their license files are next to the binaries in the platform packages.
+The [v1.3.0 media source archive](https://github.com/jnellis31/cutline/releases/download/v1.3.0/Cutline-media-sources.zip) includes the FFmpeg source trees identified by the binary providers and the build metadata for each FFmpeg and FFprobe executable. Cutline runs these programs unmodified. The upstream FFmpeg packages use GPL-3.0-or-later. Their license files are next to the binaries in the platform packages.
 
 | Platform | FFmpeg source | Build information |
 | --- | --- | --- |

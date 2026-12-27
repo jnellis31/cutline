@@ -231,10 +231,8 @@ test('loopback API requires same-origin writes, accepts ranges and rejects stale
   assert.equal((await post('/edit?preview=true', batch)).status, 200)
   assert.equal((await post('/edit', batch)).status, 200)
   assert.equal((await post('/edit', batch)).status, 409)
-  const config = (await (await fetch(base + '/agent')).json()) as {
-    mcpServers: { cutline: { args: string[] } }
-  }
-  assert(config.mcpServers.cutline.args.includes(dir))
+  assert.equal((await fetch(base + '/mcp', { method: 'POST' })).status, 403)
+  assert.equal((await post('/mcp', {}, { Origin: 'null' })).status, 403)
   await writeFile(join(dir, 'media', 'video.mp4'), '12345678')
   const partial = await fetch(base + '/media/video.mp4', { headers: { range: 'bytes=2-4' } })
   assert.equal(partial.status, 206)

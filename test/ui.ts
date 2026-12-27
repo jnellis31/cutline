@@ -14,7 +14,8 @@ import { playbackTest } from './playback'
 import { offlineReviewTest } from './offline-review'
 import { speechReady } from '../src/node/speech'
 import { offlineCaptureTest, captureTest } from './recording'
-import { apply } from '../src/node/store'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { uid, type Project } from '../src/core/model'
 
 const output = join(root, 'test-results')
@@ -139,14 +140,74 @@ async function run() {
   const version = await saved((p) => p.comments[3].resolved)
   assert.equal(version.version, 3)
   console.log('✓ playback, seeking, captions, annotation, threaded comments')
-  await click('Agent')
+  assert.equal(await button('Agent').count(), 0)
+  await click('Share')
   const sheet = page.waitForEvent('download')
-  await click('Download feedback frames')
+  await page.getByRole('link', { name: 'Download feedback frames' }).click()
   const sheetFile = join(output, 'feedback-frames.png')
   await (await sheet).saveAs(sheetFile)
   assert.equal((await probe(sheetFile)).streams[0].codec_name, 'png')
-  await click('Load example')
-  await click('Preview changes')
+  await click('Close')
+  await click('Project menu')
+  await click('MCP…')
+  const field = page.getByLabel('Project URL')
+  const url = new URL(await field.inputValue())
+  assert.equal(url.origin, new URL(app.url).origin)
+  await page.evaluate(() => {
+    let text = ''
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText(value: string) {
+          text = value
+        },
+        async readText() {
+          return text
+        },
+      },
+    })
+  })
+  await click('Copy URL')
+  await button('Copied').waitFor()
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), url.href)
+  await click('Close')
+  const client = new Client({ name: 'ui-test', version: '1' })
+  await client.connect(new StreamableHTTPClientTransport(url))
+  async function call(name: string, args: Record<string, unknown>) {
+    const response = await client.callTool({ name, arguments: args })
+    assert(!response.isError, JSON.stringify(response.content).slice(0, 300))
+    return response.content as { data?: string }[]
+  }
+  await call('inspect_clip', { id: 'title-0' })
+  await page.locator('.clip.agent-focus').waitFor()
+  assert.equal(await page.locator('.time-now').innerText(), '00:00:00')
+  await click('Follow agent')
+  await call('preview_frame', { frame: 90, height: 90 })
+  await page.getByText('Previewing frame 90', { exact: true }).waitFor()
+  assert.equal(await page.locator('.time-now').innerText(), '00:00:00')
+  await click('Follow agent')
+  await call('preview_frame', { frame: 112, height: 180 })
+  await page.getByText('Previewing frame 112', { exact: true }).waitFor()
+  await shot('mcp-live')
+  const animation = {
+    revision: version.revision,
+    note: 'Animate the opening title',
+    operations: [{ op: 'clip.set', id: 'title-0', changes: { enter: 'pop', fadeIn: 21 } }],
+  }
+  const frame = await call('preview_frame', { batch: animation, frame: 15, height: 180 })
+  const draft = page.getByAltText('Unsaved agent preview')
+  await draft.waitFor()
+  const image = await draft.evaluate(async (el: HTMLImageElement) => {
+    await el.decode()
+    return Array.from(new Uint8Array(await (await fetch(el.src)).arrayBuffer()))
+  })
+  assert.equal(Buffer.from(image).toString('base64'), frame[1].data)
+  assert.equal((await projectNow()).revision, version.revision)
+  await click('Next frame (→)')
+  await draft.waitFor({ state: 'detached' })
+  await call('propose_edits', { batch: animation })
+  const proposals = page.getByRole('button', { name: /^Proposals.*1$/ })
+  await proposals.click()
+  await click('Review proposal')
   await shot('agent-preview')
   assert.equal((await projectNow()).version, 3)
   await click('Apply edits')
@@ -174,7 +235,7 @@ async function run() {
     author: 'Studio agent',
     operations: [{ op: 'clip.set', id: 'title-0', changes: { text: 'Welcome to Horizon' } }],
   })
-  await page.getByRole('button', { name: /^Agent.*1$/ }).click()
+  await proposals.click()
   await click('Review proposal')
   await click('Before')
   await page.getByText('Original cut', { exact: false }).first().waitFor()
@@ -186,6 +247,7 @@ async function run() {
   await divider.press('Shift+ArrowRight')
   assert.equal(await divider.getAttribute('aria-valuenow'), '60')
   await delay(300)
+  await page.locator('.toast').waitFor({ state: 'detached' })
   await shot('comparison')
   const beforeCompare = await page.locator('.time-now').innerText()
   await click('Play (Space)')
@@ -197,13 +259,14 @@ async function run() {
   assert.equal((await projectNow()).revision, revision)
   await click('Apply edits')
   await saved((p) => p.revision === revision + 1)
-  await page.getByText('Agent handoff', { exact: true }).waitFor()
+  await proposals.waitFor({ state: 'detached' })
   assert.equal((await listProposals(project, true))[0].state, 'accepted')
   await propose(project, {
     revision: revision + 1,
     note: 'Remove the music',
     operations: [{ op: 'track.remove', id: 'music' }],
   })
+  await proposals.click()
   await click('Decline')
   await page.getByLabel('Feedback for agent').fill('Please keep the music and lower the volume.')
   await click('Decline proposal')
@@ -267,11 +330,20 @@ async function run() {
   await dl.saveAs(join(output, 'project.zip'))
   await click('Close')
   const before = await projectNow()
-  await apply(project, {
-    revision: before.revision,
-    note: 'Live agent',
-    operations: [{ op: 'project.set', changes: { name: 'Externally edited' } }],
+  await call('apply_edits', {
+    batch: {
+      revision: before.revision,
+      note: 'Live agent',
+      operations: [
+        { op: 'project.set', changes: { name: 'Externally edited' } },
+        { op: 'marker.add', marker: { id: 'agent-marker', name: 'Check opening', frame: 90 } },
+      ],
+    },
   })
+  await page.getByText('Applied · Live agent', { exact: true }).waitFor()
+  await page.locator('.timeline-marker[title^="Check opening"]').waitFor()
+  assert.equal(await page.locator('.time-now').innerText(), '00:03:00')
+  await client.close()
   await page.getByText('Externally edited', { exact: true }).waitFor()
   assert.equal((await projectNow()).status, 'In review')
   console.log('✓ project ZIP, review approval, live external changes')
@@ -472,6 +544,13 @@ async function run() {
   await desktop.getByRole('status').filter({ hasText: '45%' }).waitFor()
   await desktop.evaluate(() => window.dispatchEvent(new CustomEvent('cutline-update', { detail: '' })))
   assert.equal(await desktop.locator('.desktop-update').count(), 0)
+  await desktop.evaluate(() => window.dispatchEvent(new CustomEvent('cutline-menu', { detail: 'mcp' })))
+  assert.equal(await desktop.getByLabel('Project URL').inputValue(), url.href)
+  await desktop.getByRole('switch', { name: 'Proposals only' }).click()
+  await desktop.getByRole('switch', { name: 'Proposals only', checked: true }).waitFor()
+  assert.notEqual(await desktop.getByLabel('Project URL').inputValue(), url.href)
+  await desktop.getByRole('button', { name: 'Revoke URL' }).click()
+  await desktop.getByText('MCP URL revoked').waitFor()
   await desktop.close()
   await largeTimelineTest(large, project, app.url, output)
   await transcriptTest(large, project, app.url, output)

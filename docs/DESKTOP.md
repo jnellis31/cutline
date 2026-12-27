@@ -55,7 +55,7 @@ Choose **File → Record** or press **Cmd+Shift+R** on Mac or **Ctrl+Shift+R** e
 
 The desktop app keeps projects outside the installation. Back up your projects before upgrading. To move work from a portable edition, use **Download portable project** in that edition, then open the ZIP from the desktop project menu. Keep the original until you have checked the imported timeline and media.
 
-For offline voiceover and transcription, extract **Cutline-speech.zip** and put its **speech** folder inside the Cutline data folder. The **Agent** tab copies an MCP configuration pointing to the bundled engine, the open project and the correct speech folder. Regenerate it if you move the app or switch projects. See [agent controls](AUTOMATION.md).
+For offline voiceover and transcription, extract **Cutline-speech.zip** and put its **speech** folder inside the Cutline data folder. Choose **File → MCP… → Copy URL** to connect a trusted local MCP client over Streamable HTTP. The agent uses the running engine and its installed speech pack. Each URL belongs to one project and expires when Cutline quits. See [agent controls](AUTOMATION.md).
 
 Copying a local project link gives a browser on the same computer a one-time link that expires in ten minutes. The resulting browser session can edit local projects while Cutline runs. For review on another computer, export the offline HTML review from **Share** and import the returned feedback.
 

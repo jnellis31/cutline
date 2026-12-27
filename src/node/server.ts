@@ -43,6 +43,7 @@ import { NarrationSchema, TranscriptionSchema } from '../core/speech'
 import { speechReady, synthesize, addTranscription } from './speech'
 import { audit, recentExports, exportFile } from './audit'
 import type { Desktop } from './desktop'
+import { McpLinks } from './mcp-http'
 import { ExportQueue } from './jobs'
 import { errorText, root } from './platform'
 
@@ -82,6 +83,7 @@ export async function serve(options: ServerOptions = {}) {
   const library = await createLibrary(options.project)
   const app = express(),
     server = createServer(app)
+  const mcp = new McpLinks()
   const control = new RecorderControl(0),
     jobs = new ExportQueue()
   const host = options.host ?? '127.0.0.1'
@@ -117,8 +119,10 @@ export async function serve(options: ServerOptions = {}) {
     }
     next()
   })
+  app.all('/mcp/:token', mcp.authorize)
   if (options.desktop) app.use(options.desktop.guard)
   app.use(express.json({ limit: '64mb' }))
+  app.post('/mcp/:token', mcp.handle)
   await options.desktop?.mount(app, library, jobs)
   app.get('/api/config', (_req, res) => {
     const config = res.locals.desktop && options.desktop ? options.desktop.config() : undefined
@@ -178,6 +182,7 @@ export async function serve(options: ServerOptions = {}) {
     res.set('Content-Type', 'text/event-stream')
     res.set('Cache-Control', 'no-cache, no-transform')
     res.set('X-Accel-Buffering', 'no')
+    mcp.subscribe(dir(res), res)
     const path = projectPath(dir(res))
     let previous = -1
     const notify = async () => {
@@ -207,12 +212,9 @@ export async function serve(options: ServerOptions = {}) {
       clearInterval(heartbeat)
     })
   })
-  router.get('/agent', (_req, res) => {
-    const command = process.execPath,
-      args = [join(root, 'bin', 'cutline.mjs'), '-p', dir(res), 'mcp']
-    const env = process.env.CUTLINE_SPEECH ? { CUTLINE_SPEECH: process.env.CUTLINE_SPEECH } : undefined
-    res.json({ mcpServers: { cutline: { command, args, env } } })
-  })
+  router.post('/mcp', mcp.configure)
+  router.delete('/mcp', mcp.configure)
+  router.get('/mcp/preview/:id', mcp.preview)
   router.get('/proposals', async (req, res) =>
     res.json(await listProposals(dir(res), req.query.all === 'true')),
   )

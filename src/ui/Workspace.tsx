@@ -17,7 +17,6 @@ import {
   RefreshCw,
   Share2,
   SlidersHorizontal,
-  Sparkles,
   Upload,
   UserRound,
   X,
@@ -25,7 +24,7 @@ import {
 import { Viewer } from './Viewer'
 import { Timeline } from './Timeline'
 import { Logo, Avatar, Pop, MenuItem, IconButton, Divider, Spinner } from './common'
-import { AgentPanel, Comments, VersionsPanel } from './Review'
+import { ProposalsPanel, Comments, VersionsPanel } from './Review'
 import { accepts, api, desktop, errorText } from './api'
 import { StudioContext, useStudio, useCreateSession, type Initial, type Panel } from './session'
 
@@ -103,11 +102,11 @@ function ProjectMenu() {
           <MenuItem
             icon={Code2}
             onClick={() => {
-              s.show('agent')
+              s.open('mcp')
               close()
             }}
           >
-            Agent tools
+            MCP…
           </MenuItem>
           <hr />
           <MenuItem
@@ -232,7 +231,6 @@ function SidePanel() {
       aria-pressed={s.panel === panel}
       onClick={() => select(panel)}
     >
-      {panel === 'agent' && <Sparkles size={15} />}
       {title}
       {extra}
     </button>
@@ -253,11 +251,8 @@ function SidePanel() {
         ) : s.mode === 'review' ? (
           <>
             {tab('comments', 'Comments', <span className="count-badge">{count}</span>)}
-            {tab(
-              'agent',
-              'Agent',
-              s.proposals.length ? <span className="count-badge ready">{s.proposals.length}</span> : null,
-            )}
+            {s.proposals.length > 0 &&
+              tab('proposals', 'Proposals', <span className="count-badge ready">{s.proposals.length}</span>)}
           </>
         ) : (
           <>
@@ -277,8 +272,8 @@ function SidePanel() {
       </div>
       {s.panel === 'comments' ? (
         <Comments />
-      ) : s.panel === 'agent' ? (
-        <AgentPanel />
+      ) : s.panel === 'proposals' ? (
+        <ProposalsPanel />
       ) : s.panel === 'versions' ? (
         <VersionsPanel />
       ) : (
@@ -302,8 +297,8 @@ function Shortcuts() {
     const menu = (event: Event) => {
       const action = (event as CustomEvent).detail
       if (s.dialog) return
-      if (action === 'agent' || action === 'versions') s.show(action)
-      if (['new', 'projects', 'recorder', 'export', 'shortcuts'].includes(action)) s.open(action)
+      if (action === 'versions') s.show(action)
+      if (['new', 'projects', 'recorder', 'export', 'mcp', 'shortcuts'].includes(action)) s.open(action)
     }
     window.addEventListener('cutline-menu', menu)
     return () => window.removeEventListener('cutline-menu', menu)

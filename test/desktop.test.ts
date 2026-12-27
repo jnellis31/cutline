@@ -86,9 +86,19 @@ test(
     const cfg = await (await request('/api/config')).json()
     assert.equal(cfg.project, 'horizon')
     assert.equal(cfg.desktop.platform, process.platform)
-    const mcp = (await (await request('/api/projects/horizon/agent')).json()).mcpServers.cutline
-    assert(mcp.args.includes(join(app.root, 'workspaces/horizon')))
-    assert.equal(mcp.env.CUTLINE_SPEECH, join(app.root, 'speech'))
+    const path = '/api/projects/horizon/mcp'
+    assert.equal((await request(path, {}, { cookie: '' })).status, 403)
+    const { url: mcp } = await (await request(path, {})).json()
+    assert.equal(new URL(mcp).origin, origin)
+    const response = await fetch(mcp, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+    })
+    assert.equal(response.status, 200)
+    assert(
+      (await response.json()).result.tools.some((tool: { name: string }) => tool.name === 'inspect_project'),
+    )
     for (const path of ['https://example.org/edit', '/api/config', '/launch/fake']) {
       assert.equal((await post('link', { path })).status, 400)
     }

@@ -23,10 +23,11 @@ import {
 } from './api'
 import { Transport } from './transport'
 import type { ProposalSummary } from '../node/proposals'
+import type { McpActivity } from '../node/mcp'
 import type { Job } from '../node/jobs'
 
 export type Mode = 'review' | 'edit'
-export type Panel = 'comments' | 'agent' | 'assets' | 'inspector' | 'captions' | 'versions'
+export type Panel = 'comments' | 'proposals' | 'assets' | 'inspector' | 'captions' | 'versions'
 export type Dialog =
   | 'narrate'
   | 'transcribe'
@@ -40,7 +41,7 @@ export type Dialog =
   | 'history'
   | 'profile'
   | 'add'
-  | 'agent'
+  | 'mcp'
   | 'marker'
   | null
 export type Tool = 'select' | 'split' | 'hand'
@@ -51,6 +52,9 @@ export function useCreateSession({ key, p: initial }: Initial) {
   const [p, setProject] = useState(initial)
   const current = useRef(initial)
   const [proposals, setProposals] = useState<ProposalSummary[]>([])
+  const [activity, setActivity] = useState<McpActivity>()
+  const [follow, setFollow] = useState(true)
+  const pendingFocus = useRef<McpActivity | undefined>(undefined)
   const [peek, setPeek] = useState<Project | null>(null)
   const [compare, setCompare] = useState(false)
   const [draft, setDraft] = useState<{ id: string; changes: Partial<Clip> } | null>(null)
@@ -173,11 +177,11 @@ export function useCreateSession({ key, p: initial }: Initial) {
     setDraft(null)
     if (selected && !findClip(next, selected)) setSelected(null)
   }
-  const refresh = async () => {
+  const refresh = async (silent = false) => {
     const next = await api<Project>(path)
-    if (next.revision !== current.current.revision) {
+    if (next.revision > current.current.revision) {
       adopt(next, 'reset')
-      toast('Project updated externally · v' + next.version)
+      if (!silent) toast('Project updated externally · v' + next.version)
     }
     return next
   }
@@ -185,15 +189,41 @@ export function useCreateSession({ key, p: initial }: Initial) {
   useEffect(() => {
     const events = new EventSource(path + '/events')
     events.addEventListener('proposals', () => void syncProposals().catch(fail))
-    events.onmessage = (e) => {
-      const r = JSON.parse(e.data).revision
-      if (r === current.current.revision) return
-      void queue.promise.then(() => {
-        if (r > current.current.revision) void refresh().catch(fail)
-      })
+    const sync = (revision: number, silent = false) => {
+      if (revision <= current.current.revision) return
+      queue.promise = queue.promise
+        .then(async () => {
+          if (revision > current.current.revision) await refresh(silent)
+        })
+        .catch(fail)
     }
+    events.onmessage = (e) => sync(JSON.parse(e.data).revision)
+    events.addEventListener('mcp', (e) => {
+      const event: McpActivity = JSON.parse(e.data)
+      if (event.frame !== undefined) pendingFocus.current = event
+      setActivity(event)
+      if (event.revision !== undefined) sync(event.revision, true)
+      if (event.proposals) void syncProposals().catch(fail)
+    })
     return () => events.close()
   }, [path])
+  useEffect(() => {
+    if (!activity) return
+    const timer = setTimeout(() => setActivity(undefined), 6000)
+    return () => clearTimeout(timer)
+  }, [activity])
+  useEffect(() => {
+    if (panel === 'proposals' && !proposals.length) show('comments')
+  }, [panel, proposals])
+  // Another tool may start before the committed cut has finished loading.
+  useLayoutEffect(() => {
+    const target = pendingFocus.current
+    if (!target || (target.revision ?? 0) > p.revision) return
+    pendingFocus.current = undefined
+    if (!follow || dialog || peek || draw || draft || player.state.playing) return
+    if (target.revision !== undefined && target.revision < p.revision) return
+    if (target.frame !== undefined) player.seek(target.frame)
+  }, [activity, p.revision, player, follow, dialog, peek, draw, draft])
   async function transact<T>(fn: (p: Project) => Promise<T>): Promise<T | undefined> {
     queue.pending++
     setSaving(true)
@@ -404,6 +434,9 @@ export function useCreateSession({ key, p: initial }: Initial) {
     player,
     proposals,
     syncProposals,
+    activity,
+    follow,
+    setFollow,
     mode,
     panel,
     panelOpen,

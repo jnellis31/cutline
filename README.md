@@ -2,7 +2,7 @@
 
 [Download Studio and Recorder](https://github.com/jnellis31/cutline/releases/latest) · [Standalone recorder](https://github.com/jnellis31/cutline/releases/latest/download/Cutline-Recorder.html) · [Download the 65-second tour](https://github.com/jnellis31/cutline/releases/latest/download/Cutline-tour.mp4)
 
-Cutline is a local video editor, screen recorder and review workspace. An agent can work through JSON, the command line or an MCP client. Reviewers can watch the cut, draw on frames, compare proposals and return feedback. There is no built-in language model or external account requirement. Connect the agent you choose.
+Cutline is a local video editor, screen recorder and review workspace. Connect a local MCP client to watch an agent edit your project live. Reviewers can watch the cut, draw on frames, compare proposals and return feedback. There is no built-in language model or external account requirement. Connect the agent you choose.
 
 ![Cutline reviewing the sample launch video](docs/images/review.png)
 
@@ -57,7 +57,7 @@ The output includes an editable project, MP4 with chapters and subtitles, WebVTT
 
 1. Play the **Horizon** example. Its opening, product screens, voiceover, score, captions, sample comments and three versions are editable. The app makes a working copy on first launch.
 2. Open the project name menu. Set your reviewer name, then create a project or open a project ZIP. **Record** can insert at the playhead, append footage, save assets only, or start a new project. Open **Speaker notes** to read a script. After previewing, **Pop out** moves the controls to a small window. Click a point in the recording preview to mark it for a zoom in the editor.
-3. In **Review**, pause or step to a frame. Draw an arrow, pin or box and add a note. Use **Agent** to copy an MCP configuration or send the timeline and notes to an external editor. A local agent can submit a proposal without changing the cut.
+3. In **Review**, pause or step to a frame. Draw an arrow, pin or box and add a note. A connected agent can read your notes and drawings. When it submits a proposal, open **Review → Proposals**.
 4. Compare **Before** and **After**, or drag the divider in **Split view**. Apply the proposal, or decline with a message. An edit creates a version and returns the project to review. Only the current revision can be changed.
 5. Use **Edit** for direct adjustments. Drag clips, trim the edges, split, add graphics or change keyframes in the Inspector. Press **I** and **O** to set a range. The **Range** menu can ripple cut it across tracks. Use **?** for shortcuts.
 6. Under **Share**, set the review status or create a self-contained HTML review copy. Recipients can leave timed notes and save a JSON feedback file. Reimport it into the same project version. Use the project ZIP to transfer editable source media and history.
@@ -65,7 +65,11 @@ The output includes an editable project, MP4 with chapters and subtitles, WebVTT
 
 ## Give an agent access
 
-The **Agent** tab copies a ready-to-use MCP configuration with absolute paths to the current project. Choose **Proposals only** for a reviewer-supervised workflow. Use full control when the agent should commit edits and control an armed recorder. Paste the configuration into a trusted local MCP client. No AI service receives the project automatically.
+Open **File → MCP…** on desktop or **Project name → MCP…** in the browser. Select **Copy URL**, then paste the URL into a trusted local MCP client using **Streamable HTTP**. Keep Cutline running. The URL grants access to this project on this computer. Changing access, revoking the URL or restarting Cutline invalidates it.
+
+By default, the agent can edit the timeline directly. Watch the activity indicator and playhead as it works. Click **Following** to keep your place while edits continue to arrive. Turn on **Proposals only** before copying the URL if you want to approve edits in **Review**. [See the available tools and an example prompt](docs/AUTOMATION.md#connect-an-mcp-client).
+
+### Command line
 
 The portable CLI is `./cutline` on Linux and macOS, and `cutline.cmd` on Windows. In a source checkout, substitute `node bin/cutline.mjs`. Run the example from the application folder.
 
@@ -73,7 +77,7 @@ The portable CLI is `./cutline` on Linux and macOS, and `cutline.cmd` on Windows
 ./cutline doctor
 ./cutline demo
 ./cutline -p workspaces/horizon inspect
-./cutline -p workspaces/horizon feedback --handoff
+./cutline -p workspaces/horizon feedback
 ./cutline -p workspaces/horizon frame 112f opening.png
 ./cutline -p workspaces/horizon sheet comments.png --mode feedback
 ./cutline -p workspaces/horizon preflight --edits examples/address-feedback.json

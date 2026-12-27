@@ -203,6 +203,7 @@ export class Desktop {
     const cookies = req.headers.cookie?.split(/;\s*/) ?? []
     res.locals.desktop = cookies.includes(this.cookie + this.session)
     if (
+      !res.locals.mcp &&
       !res.locals.desktop &&
       (!cookies.includes(this.cookie + this.browser) || req.path.startsWith('/api/desktop/'))
     )

@@ -13,6 +13,8 @@ import {
   Circle,
   CircleCheck,
   Clapperboard,
+  Cable,
+  Images,
   Copy,
   Download,
   FilePlus2,
@@ -47,7 +49,7 @@ import { type Job } from '../node/jobs'
 import { type RenderOptions } from '../node/render'
 import { type Summary } from '../node/store'
 import { useStudio } from './session'
-import { api, ago, navigate, copyLocalLink, desktop, setProfile, errorText } from './api'
+import { api, ago, navigate, copyLocalLink, copyText, desktop, setProfile, errorText } from './api'
 import { Avatar, Modal, Spinner, Toggle } from './common'
 
 const dimensions = [
@@ -390,8 +392,114 @@ function JobStatus({ onReset }: { onReset: () => void }) {
     </>
   )
 }
+type McpLink = { url: string; proposalsOnly: boolean }
+function McpDialog() {
+  const s = useStudio()
+  const [link, setLink] = useState<McpLink>()
+  const [busy, setBusy] = useState(true)
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+  const path = s.path + '/mcp'
+  async function configure(proposalsOnly?: boolean) {
+    setBusy(true)
+    setCopied(false)
+    setError('')
+    try {
+      setLink(await api<McpLink>(path, { proposalsOnly }))
+    } catch (e) {
+      setError(errorText(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  useEffect(() => {
+    void configure()
+  }, [path])
+  async function revoke() {
+    setBusy(true)
+    try {
+      await api(path, undefined, { method: 'DELETE' })
+      s.open(null)
+      s.toast('MCP URL revoked')
+    } catch (e) {
+      setError(errorText(e))
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal title="MCP connection" icon={Cable} close={() => s.open(null)} width={500}>
+      <div className="modal-body">
+        <p>
+          Connect a trusted agent to <strong>{s.p.name}</strong> on this computer. Paste this URL into your MCP
+          client using Streamable HTTP.
+        </p>
+        {link ? (
+          <>
+            <label className="field">
+              Project URL
+              <input readOnly spellCheck={false} value={link.url} onFocus={(e) => e.target.select()} />
+            </label>
+            <div className="share-block">
+              <div className="row">
+                <h3 className="grow">Proposals only</h3>
+                <Toggle
+                  label="Proposals only"
+                  disabled={busy}
+                  on={link.proposalsOnly}
+                  onChange={(value) => void configure(value)}
+                />
+              </div>
+              <p className="subtext">
+                {link.proposalsOnly
+                  ? 'The agent can inspect, render and propose edits. You decide which changes to apply in Review.'
+                  : 'The agent can edit the timeline live, import media, render and control an armed recorder.'}
+              </p>
+              <p className="subtext">Changing access or restarting Cutline invalidates this URL.</p>
+            </div>
+          </>
+        ) : (
+          busy && <Spinner />
+        )}
+        {error && (
+          <div className="alert" role="alert">
+            {error}
+          </div>
+        )}
+      </div>
+      <div className="modal-footer">
+        {link ? (
+          <>
+            <button className="ghost" disabled={busy} onClick={() => void revoke()}>
+              Revoke URL
+            </button>
+            <span className="grow" />
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() =>
+                void copyText(link.url)
+                  .then(() => setCopied(true))
+                  .catch((e) => setError(errorText(e)))
+              }
+            >
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+              {copied ? 'Copied' : 'Copy URL'}
+            </button>
+          </>
+        ) : (
+          <button className="secondary" disabled={busy} onClick={() => void configure()}>
+            Retry
+          </button>
+        )}
+      </div>
+    </Modal>
+  )
+}
 function Share() {
   const s = useStudio()
+  const markedFrames = new Set(
+    s.p.comments.filter((c) => !c.resolved && c.frame < s.p.duration).map((c) => c.frame),
+  ).size
   const [feedback, setFeedback] = useState<ReviewFile>()
   const [includeDecision, setIncludeDecision] = useState(true)
   const [importing, setImporting] = useState(false)
@@ -618,6 +726,22 @@ function Share() {
               if (e.target.files?.[0]) void incoming(e.target.files[0])
             }}
           />
+        </div>
+        <div className="share-block">
+          <h3>Contact sheet</h3>
+          <p className="subtext">
+            {markedFrames
+              ? 'Includes drawings on up to 24 frames with open comments.'
+              : 'Save a PNG with frames from across the timeline.'}
+          </p>
+          <a
+            className="secondary"
+            href={s.path + '/sheet?revision=' + s.p.revision}
+            download={'cutline-frames-v' + s.p.version + '.png'}
+          >
+            <Images size={15} />
+            {markedFrames ? 'Download feedback frames' : 'Download contact sheet'}
+          </a>
         </div>
         <div className="share-block">
           <h3>Portable project</h3>
@@ -1250,6 +1374,8 @@ export default function Dialogs() {
       return <ProjectForm creating={s.dialog === 'new'} />
     case 'projects':
       return <ProjectList />
+    case 'mcp':
+      return <McpDialog />
     case 'share':
       return <Share />
     case 'export':

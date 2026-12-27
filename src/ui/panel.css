@@ -354,20 +354,6 @@
   gap: 6px;
   align-items: center;
 }
-.code-input,
-.code-block {
-  background: #101114;
-  border-radius: 7px;
-  font: 12px/1.55 var(--mono);
-  border: 1px solid var(--border);
-  padding: 11px;
-  color: #dbdee5;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-.code-input {
-  resize: vertical;
-}
 .alert {
   background: #ff795112;
   border: 1px solid #ff79512e;

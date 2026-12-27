@@ -216,14 +216,16 @@ function Playhead({
   scroll: RefObject<HTMLDivElement | null>
   label: number
 }) {
+  const { activity, follow, peek } = useStudio()
   const frame = useTime(player)
+  const following = follow && !peek && activity?.frame === frame
   const x = (frame / player.project.duration) * width
   useEffect(() => {
     const el = scroll.current
-    if (!el || !player.state.playing || width <= el.clientWidth - label) return
+    if (!el || (!player.state.playing && !following) || width <= el.clientWidth - label) return
     if (x < el.scrollLeft || x + label >= el.scrollLeft + el.clientWidth - 8)
       el.scrollLeft = Math.max(0, x - 15)
-  }, [x, width, label, player, scroll])
+  }, [x, width, label, player, scroll, following])
   return (
     <div className="playhead" style={{ transform: 'translateX(' + Math.round(x) + 'px)' }}>
       <span />
@@ -1111,7 +1113,11 @@ export function Timeline() {
                             }
                           }}
                           className={
-                            'clip ' + type + (selected ? ' selected' : '') + (t.locked ? ' locked' : '')
+                            'clip ' +
+                            type +
+                            (s.follow && !s.peek && s.activity?.clip === c.id ? ' agent-focus' : '') +
+                            (selected ? ' selected' : '') +
+                            (t.locked ? ' locked' : '')
                           }
                           style={{ left: c.start * scale + 'px', width: size + 'px' }}
                           onPointerDown={(e) => clipPress(e, c, t)}

@@ -1,4 +1,6 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { serve } from '../src/node/server'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
@@ -52,6 +54,66 @@ async function connect(t: TestContext, opts: string[] = []) {
   }
   return { dir, client, tools, call }
 }
+test('project MCP links support live tools, access changes and revocation', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'Cutline HTTP MCP '))
+  await createProject(dir, 'Main')
+  const app = await serve({ project: dir, port: 0 })
+  const clients: Client[] = []
+  t.after(async () => {
+    for (const client of clients) await client.close()
+    app.server.closeAllConnections()
+    app.server.close()
+    await rm(dir, { recursive: true, force: true })
+  })
+  const base = app.url + 'api/projects/'
+  const headers = { 'X-Cutline': '1', 'Content-Type': 'application/json' }
+  async function link(key: string, proposalsOnly?: boolean) {
+    const response = await fetch(base + key + '/mcp', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ proposalsOnly }),
+    })
+    assert.equal(response.status, 200)
+    return (await response.json()).url as string
+  }
+  async function connectUrl(url: string) {
+    const client = new Client({ name: 'cutline-http-test', version: '1' })
+    clients.push(client)
+    await client.connect(new StreamableHTTPClientTransport(new URL(url)))
+    return client
+  }
+  const url = await link('current')
+  assert.equal(url, await link('current'))
+  assert.equal(new URL(url).origin, new URL(app.url).origin)
+  assert.equal((await fetch(url)).status, 405)
+  for (const origin of ['null', 'https://untrusted.invalid']) {
+    assert.equal((await fetch(url, { method: 'POST', headers: { origin } })).status, 403)
+  }
+  const direct = await connectUrl(url)
+  assert((await direct.listTools()).tools.some((t) => t.name === 'apply_edits'))
+  const other = await createProject(join(dir, '.projects', 'other'), 'Second')
+  const second = await connectUrl(await link('other'))
+  const result = await direct.callTool({ name: 'apply_edits', arguments: { batch: edits } })
+  assert(!result.isError)
+  assert.equal((await readProject(dir)).revision, 1)
+  const inspect = await second.callTool({ name: 'inspect_project', arguments: { full: true } })
+  assert.equal(JSON.parse((inspect.content as { text: string }[])[0].text).id, other.id)
+  assert.equal((await readProject(join(dir, '.projects', 'other'))).revision, 0)
+  const limited = await link('current', true)
+  assert.notEqual(limited, url)
+  assert.equal(await link('current'), limited)
+  assert.equal((await fetch(url, { method: 'POST' })).status, 404)
+  const review = await connectUrl(limited)
+  assert(!(await review.listTools()).tools.some((t) => t.name === 'apply_edits'))
+  const batch = { revision: 1, note: 'Rename', operations: [{ op: 'project.set', changes: { name: 'New' } }] }
+  assert((await review.callTool({ name: 'apply_edits', arguments: { batch } })).isError)
+  assert(!(await review.callTool({ name: 'propose_edits', arguments: { batch } })).isError)
+  assert.equal((await readProject(dir)).revision, 1)
+  assert.equal((await fetch(base + 'current/mcp', { headers, method: 'DELETE' })).status, 204)
+  assert.equal((await fetch(limited, { method: 'POST' })).status, 404)
+  assert.notEqual(await link('current'), limited)
+})
+
 test('MCP discovers compact schemas, previews an uncommitted edit and exports the committed revision', async (t) => {
   const { dir, tools, call } = await connect(t)
   assert(JSON.stringify(tools).length < 20000)

@@ -22,7 +22,7 @@ export const story = [
   ['Send a comment', 'Ask for a specific edit and send your note. The drawing stays with the frame.'],
   [
     'Review a proposal',
-    'A connected agent can propose edits without changing your current cut. Open the Agent tab to review the proposal.',
+    'A connected agent can propose edits without changing your current cut. Open Proposals to review the changes.',
   ],
   ['Compare versions', 'Select a timed change. Switch between Before and After to compare the same moment.'],
   ['Apply the edit', 'Apply the edits to create a new version. You can always return to an earlier cut.'],

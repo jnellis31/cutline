@@ -181,6 +181,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .separator()
         .item(&record)
         .text("export", "Export…")
+        .text("mcp", "MCP…")
         .separator()
         .text("workspace", "Show Projects Folder")
         .text("data", "Show Cutline Data Folder")
@@ -199,7 +200,6 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .select_all()
         .build()?;
     let view = SubmenuBuilder::new(app, "View")
-        .text("agent", "Agent Tools")
         .text("versions", "Version History")
         .separator()
         .fullscreen()
@@ -303,7 +303,7 @@ fn menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
                 }
             }
         }
-        "new" | "projects" | "recorder" | "export" | "agent" | "versions" | "shortcuts" => {
+        "new" | "projects" | "recorder" | "export" | "mcp" | "versions" | "shortcuts" => {
             if action == "recorder" && focus(app, "recorder") {
                 return;
             }

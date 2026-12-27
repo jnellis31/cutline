@@ -523,6 +523,26 @@ function PlaybackDiagnostics() {
   )
 }
 
+function AgentPreview() {
+  const s = useStudio()
+  const frame = useTime(s.player)
+  const activity = s.activity
+  if (
+    !activity?.draft ||
+    activity.revision !== s.p.revision ||
+    activity.frame === undefined ||
+    frame !== Math.min(activity.frame, s.p.duration - 1)
+  )
+    return null
+  return (
+    <img
+      className="agent-preview"
+      alt="Unsaved agent preview"
+      src={s.path + '/mcp/preview/' + activity.draft}
+    />
+  )
+}
+
 export function Viewer() {
   const s = useStudio()
   const canvas = useRef<HTMLCanvasElement>(null),
@@ -578,14 +598,39 @@ export function Viewer() {
               </div>
             </div>
           )}
+          {s.activity?.draft &&
+            s.follow &&
+            !s.peek &&
+            !s.draw &&
+            !s.dialog &&
+            !s.draft &&
+            !state.playing &&
+            !state.error && <AgentPreview />}
         </div>
       </div>
       {state.diagnostics && <PlaybackDiagnostics />}
+      {s.activity && !s.peek && !s.draw && !state.error && (
+        <div className="peek-strip mcp-activity">
+          <Activity size={15} className="accent" />
+          <strong>Agent</strong>
+          <span role="status" className="ellip" title={s.activity.label}>
+            {s.activity.label}
+          </span>
+          <button
+            className="small-link"
+            aria-pressed={s.follow}
+            aria-label="Follow agent"
+            onClick={() => s.setFollow(!s.follow)}
+          >
+            {s.follow ? 'Following' : 'Follow'}
+          </button>
+        </div>
+      )}
       {s.peek && (
         <div className="peek-strip">
           {s.compare
             ? 'Split view'
-            : s.panel === 'agent'
+            : s.panel === 'proposals'
               ? s.peek === s.p
                 ? 'Original cut'
                 : 'Proposed cut'

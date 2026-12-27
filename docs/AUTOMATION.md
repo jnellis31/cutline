@@ -1,47 +1,24 @@
 # Control Cutline with an agent
 
-Cutline exposes a local command line, JSON Schemas and a Model Context Protocol (MCP) server over stdio. You choose the agent and model. Cutline runs without an API key. Your client controls what it sends to a model provider. Only connect a client you trust with the media, transcripts and feedback.
+Cutline exposes a local command line, JSON Schemas and a Model Context Protocol (MCP) server over Streamable HTTP or stdio. You choose the agent and model. Cutline runs without an API key. Your client controls what it sends to a model provider. Only connect a client you trust with the media, transcripts and feedback.
 
 For a new production from a script, recordings and brand assets, start with [production briefs](PRODUCTION.md). For capturing the software itself, see [recording](RECORDING.md).
 
-## Run the feedback example
-
-Use `./cutline` on Linux or macOS, `cutline.cmd` on Windows or `node bin/cutline.mjs` from source. Run the example from the application folder. It assumes a fresh demo at revision 5. Skip the proposal if you have already changed that copy. Refresh the revision and check IDs before adapting the example.
-
-```sh
-./cutline demo
-./cutline -p workspaces/horizon inspect
-./cutline -p workspaces/horizon feedback --handoff
-./cutline -p workspaces/horizon sheet notes.png --mode feedback
-./cutline -p workspaces/horizon apply examples/address-feedback.json --dry-run
-./cutline -p workspaces/horizon frame 369f proposed.png --edits examples/address-feedback.json
-./cutline -p workspaces/horizon propose examples/address-feedback.json
-./cutline -p workspaces/horizon proposals --pending
-./cutline -p workspaces/horizon serve --open --port 0
-```
-
-In **Review → Agent**, open the proposal. Click a timed change, try **Split view**, then apply the edits or decline with a message. `proposals` without `--pending` shows decisions. Read a specific submission with `proposals ID`. [The example batch](../examples/address-feedback.json) adjusts an opening, zooms into a dashboard, changes music under narration and replies to the reviewers. It leaves approval to a person.
-
 ## Connect an MCP client
 
-Open **Agent → Connect an agent → Copy MCP configuration** to copy a configuration with real, absolute paths. Enabling **Proposals only** before copying changes the server arguments. Restart a client if you change its configuration. The generated command uses the same Node runtime as Studio, including the portable one. An example for a Unix installation follows.
+1. Open the project in Cutline. Choose **File → MCP…** on desktop or **Project name → MCP…** in your browser.
+2. Leave direct editing enabled to see changes as the agent saves them. For review before applying edits, turn on **Proposals only**.
+3. Select **Copy URL**. Add a **Streamable HTTP** server in your local MCP client, paste the URL and connect. Ask the agent to call `inspect_project` and confirm the project name.
 
-```json
-{
-  "mcpServers": {
-    "cutline": {
-      "command": "/opt/Cutline/runtime/node",
-      "args": [
-        "/opt/Cutline/bin/cutline.mjs",
-        "-p", "/projects/onboarding",
-        "mcp", "--proposals-only"
-      ]
-    }
-  }
-}
-```
+Keep Cutline running and treat the URL as a credential. It works on this computer and stays tied to the original project when you switch projects. **Revoke URL** stops new requests. Changing the access mode replaces the URL for all clients. After a change or restart, copy the new URL and reconnect.
 
-For a source installation, use the absolute path to your Node executable. Windows portable builds use `runtime/node.exe`. The stdio server waits for a client and writes protocol messages to stdout. It serves a single existing project. Studio can remain open to see revisions and review proposals.
+### Watch an edit
+
+The viewer shows the agent's current action. While playback is paused, **Following** moves the playhead to inspected clips, previewed frames and the first timed change in each saved batch. An unsaved draft frame appears briefly with a **Draft preview** label. Each edit batch takes effect as a unit. Click **Following** to keep your place, then **Follow** to resume. Saved edits still update the timeline in either mode.
+
+When an agent submits a proposal, **Proposals** appears beside **Comments** in Review. Use **Review proposal** to compare the two cuts. Select **Apply edits** to save the changes or **Decline** to send a message back.
+
+### Available tools
 
 | Access | Tools |
 | --- | --- |
@@ -53,7 +30,7 @@ For a source installation, use the absolute path to your Node executable. Window
 
 The proposals-only option removes tools for direct timeline changes, recording and imports. It still permits reading project content, rendering files and submitting proposals. Other permissions granted to the client, such as shell or filesystem access, are independent. Use a separate restricted client if those permissions should be limited too.
 
-Place source material in the project's `inbox` or start the server with `--media-root /path/to/inbox`. `import_media` accepts regular files rooted there. It copies local media, imports SRT/VTT captions and can append `.take.zip` recordings. An imported media asset needs a `clip.add` operation before it appears on the timeline.
+Place source material in the project's `inbox` or start the stdio server with `--media-root /path/to/inbox`. `import_media` accepts regular files rooted there. It copies local media, imports SRT/VTT captions and can append `.take.zip` recordings. An imported media asset needs a `clip.add` operation before it appears on the timeline.
 
 ### A starting instruction for an agent
 
@@ -65,6 +42,28 @@ Place source material in the project's `inbox` or start the server with `--media
 - `contact_sheet` returns a labelled PNG and frame, comment and clip IDs. Set `mode` to `even`, `feedback`, `chapters` or `cuts`. Feedback mode includes unresolved drawings by default. An explicit `frames` array selects up to 24 frames. `start`, `end`, `count`, `width`, `columns`, `annotations` and `captions` refine the result. `preview_frame` returns a single PNG.
 - Supply an optional `batch` to either visual tool to see an uncommitted edit. Supply `revision` and `options` to `render_video` for a higher fidelity local test. Set `review: true` on a saved cut to build an offline HTML review file.
 - CLI equivalents include `inspect --track video --start 2 --end 15 --limit 20`, `sheet board.png --times 0,2.5,369f` and `frame 112f frame.png --height 720`. Use `--edits FILE` on `sheet`, `frame` or `render` for a draft.
+
+## Connect over stdio
+
+For clients that launch a local process, run `./cutline -p /path/to/project mcp` with absolute paths. Add `--proposals-only` to require review. For a source checkout, use Node with the absolute path to `bin/cutline.mjs` as the first argument. Studio watches the project's saved revisions and proposals. The live activity indicator and playhead follow tools connected through the HTTP URL.
+
+## Run the CLI feedback example
+
+Use `./cutline` on Linux or macOS, `cutline.cmd` on Windows or `node bin/cutline.mjs` from source. Run the example from the application folder. It assumes a fresh demo at revision 5. Skip the proposal if you have already changed that copy. Refresh the revision and check IDs before adapting the example.
+
+```sh
+./cutline demo
+./cutline -p workspaces/horizon inspect
+./cutline -p workspaces/horizon feedback
+./cutline -p workspaces/horizon sheet notes.png --mode feedback
+./cutline -p workspaces/horizon apply examples/address-feedback.json --dry-run
+./cutline -p workspaces/horizon frame 369f proposed.png --edits examples/address-feedback.json
+./cutline -p workspaces/horizon propose examples/address-feedback.json
+./cutline -p workspaces/horizon proposals --pending
+./cutline -p workspaces/horizon serve --open --port 0
+```
+
+In **Review → Proposals**, open the proposal. Click a timed change, try **Split view**, then apply the edits or decline with a message. `proposals` without `--pending` shows decisions. Read a specific submission with `proposals ID`. [The example batch](../examples/address-feedback.json) adjusts an opening, zooms into a dashboard, changes music under narration and replies to the reviewers. It leaves approval to a person.
 
 ## JSON edit contract
 

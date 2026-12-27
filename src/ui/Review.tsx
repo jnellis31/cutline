@@ -3,18 +3,14 @@ import {
   ArrowDownWideNarrow,
   ArrowUp,
   AtSign,
-  Check,
   ChevronDown,
   ChevronRight,
   ChevronUp,
   CircleCheck,
   Clock3,
   Copy,
-  Download,
-  Images,
   Ellipsis,
   Columns2,
-  FileJson2,
   MessageSquareText,
   Pencil,
   PencilLine,
@@ -22,18 +18,16 @@ import {
   Reply,
   RotateCcw,
   Smile,
-  Sparkles,
-  Terminal,
   ThumbsUp,
   Trash2,
   X,
 } from 'lucide-react'
 import { type Comment as Note, type Project, type Version, timecode, uid } from '../core/model'
-import { BatchSchema, applyBatch, handoff, type Batch } from '../core/edits'
+import { applyBatch, type Batch } from '../core/edits'
 import { changeSummary } from '../core/changes'
 import type { Proposal } from '../node/proposals'
-import { api, ago, copyText, copyLocalLink, download, errorText } from './api'
-import { Toggle, Avatar, Empty, IconButton, MenuItem, Pop, Spinner } from './common'
+import { api, ago, copyLocalLink } from './api'
+import { Avatar, Empty, IconButton, MenuItem, Pop, Spinner } from './common'
 import { useStudio } from './session'
 import { usePlayback, useTime } from './transport'
 
@@ -572,72 +566,23 @@ export function Comments() {
     </>
   )
 }
-export function AgentPanel() {
+export function ProposalsPanel() {
   const s = useStudio()
-  const [value, setValue] = useState('')
-  const [checked, setChecked] = useState<{ batch: Batch; preview: Project; id?: string } | null>(null)
-  const [error, setError] = useState('')
-  const [copied, setCopied] = useState(false)
-  const [limited, limit] = useState(false)
-  const [connection, setConnection] = useState<{
-    mcpServers: { cutline: { command: string; args: string[] } }
-  }>()
+  const [checked, setChecked] = useState<{ batch: Batch; preview: Project; id: string } | null>(null)
   const [declining, decline] = useState('')
   const [message, setMessage] = useState('')
-  useEffect(() => {
-    void api<typeof connection>(s.path + '/agent')
-      .then(setConnection)
-      .catch(s.fail)
-  }, [s.path])
   useEffect(() => {
     if (!s.peek && checked) setChecked(null)
   }, [s.peek])
   const changes = checked?.batch.operations.map((op) => changeSummary(s.p, checked.preview, op))
   const stale = !!checked && checked.batch.revision !== s.p.revision
-  const connected = connection
-    ? {
-        ...connection.mcpServers.cutline,
-        args: [...connection.mcpServers.cutline.args, ...(limited ? ['--proposals-only'] : [])],
-      }
-    : undefined
-  const command = connected
-    ? [connected.command, ...connected.args]
-        .map((item) => (/^[a-zA-Z0-9._/-]+$/.test(item) ? item : JSON.stringify(item)))
-        .join(' ')
-    : ''
-  const open = s.p.comments.filter((c) => !c.resolved)
-  const context = () => JSON.stringify(handoff(s.p), null, 2)
-  const [sampling, setSampling] = useState(false)
-  const markedFrames = new Set(open.filter((c) => c.frame < s.p.duration).map((c) => c.frame)).size
-  async function saveSheet() {
-    setSampling(true)
-    try {
-      const response = await fetch(s.path + '/sheet?revision=' + s.p.revision)
-      if (!response.ok) throw new Error((await response.json()).error || 'Could not generate frames.')
-      download('cutline-frames-v' + s.p.version + '.png', await response.blob())
-    } catch (e) {
-      s.fail(e)
-    } finally {
-      setSampling(false)
-    }
-  }
-  async function copy() {
-    try {
-      await copyText(context())
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (e) {
-      s.fail(e)
-    }
-  }
   const stop = () => {
     setChecked(null)
     s.peekVersion(null)
   }
-  function check(batch: Batch, id?: string) {
+  function check(batch: Batch, id: string) {
     const preview = applyBatch(s.p, batch)
     setChecked({ batch, preview, id })
-    setError('')
     s.peekVersion(preview)
     const first = batch.operations
       .map((op) => changeSummary(s.p, preview, op))
@@ -666,66 +611,6 @@ export function AgentPanel() {
       await s.syncProposals()
       s.toast(decision === 'accept' ? 'Applied proposal to v' + p.version : 'Decision saved for the agent')
     })
-  }
-  function preview() {
-    try {
-      const batch = BatchSchema.parse(JSON.parse(value))
-      check(batch)
-    } catch (e) {
-      setError(errorText(e).slice(0, 400))
-    }
-  }
-  async function commit() {
-    if (!checked) return
-    if (checked.id) {
-      await decide(checked.id, 'accept')
-      return
-    }
-    const { batch } = checked
-    await s.transact(async () => {
-      const p = await api<Project>(s.path + '/edit', batch)
-      s.peekVersion(null)
-      s.adopt(p)
-      setChecked(null)
-      setValue('')
-      s.toast('Applied ' + batch.operations.length + (batch.operations.length === 1 ? ' edit' : ' edits'))
-    })
-  }
-  const example = () => {
-    const clip = s.p.tracks.flatMap((t) => t.clips).find((c) => c.kind === 'text')
-    setValue(
-      JSON.stringify(
-        {
-          revision: s.p.revision,
-          note: 'Try a new title animation',
-          author: 'Agent',
-          operations: [
-            clip
-              ? {
-                  op: 'clip.set',
-                  id: clip.id,
-                  changes: { enter: 'pop', fadeIn: Math.min(clip.duration, Math.round(s.p.fps * 0.7)) },
-                }
-              : {
-                  op: 'clip.add',
-                  track: s.p.tracks[0]?.id,
-                  clip: {
-                    id: uid('title'),
-                    kind: 'text',
-                    name: 'Introduction',
-                    text: 'Welcome',
-                    start: 0,
-                    duration: Math.round(s.p.fps * 4),
-                    enter: 'pop',
-                    fadeIn: 15,
-                  },
-                },
-          ],
-        },
-        null,
-        2,
-      ),
-    )
   }
   return (
     <div className="panel-scroll inspector-scroll">
@@ -772,183 +657,80 @@ export function AgentPanel() {
           {stale && <p className="alert">The project changed. Ask the agent to submit a new batch.</p>}
           <div className="row">
             <button onClick={stop} className="secondary">
-              {checked.id ? 'Back' : 'Discard'}
+              Back
             </button>
-            <button className="primary grow" disabled={s.saving || stale} onClick={() => void commit()}>
+            <button
+              className="primary grow"
+              disabled={s.saving || stale}
+              onClick={() => void decide(checked.id, 'accept')}
+            >
               Apply edits
             </button>
           </div>
-          <details>
-            <summary className="small-link">See batch JSON</summary>
-            <pre className="code-block">{JSON.stringify(checked.batch, null, 2)}</pre>
-          </details>
         </section>
       ) : (
-        <>
-          {s.proposals.length > 0 && (
-            <section className="section">
-              <div className="row">
-                <Sparkles size={16} className="accent" />
-                <h3>Proposals</h3>
-                <span className="grow" />
-                <span className="tiny-badge">{s.proposals.length} pending</span>
-              </div>
-              {s.proposals.map((p) => (
-                <div key={p.id} className="proposal-card">
-                  <strong>{p.note}</strong>
-                  <p className="subtext">
-                    {p.author} · {ago(p.createdAt)} · {p.operations} {p.operations === 1 ? 'change' : 'changes'}
-                  </p>
-                  {s.p.revision !== p.revision && (
-                    <p className="subtext">Based on an earlier revision. Request an updated proposal.</p>
-                  )}
-                  {declining === p.id ? (
-                    <>
-                      <textarea
-                        rows={3}
-                        aria-label="Feedback for agent"
-                        value={message}
-                        maxLength={5000}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder="What should change?"
-                      />
-                      <div className="row">
-                        <button className="ghost compact" onClick={() => decline('')}>
-                          Cancel
-                        </button>
-                        <button
-                          className="secondary grow compact"
-                          disabled={s.saving}
-                          onClick={() => void decide(p.id, 'decline')}
-                        >
-                          Decline proposal
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="row">
-                      <button
-                        className="secondary compact"
-                        onClick={() => {
-                          decline(p.id)
-                          setMessage('')
-                        }}
-                      >
-                        Decline
-                      </button>
-                      <button
-                        className="primary grow compact"
-                        disabled={s.p.revision !== p.revision}
-                        onClick={() => void reviewProposal(p.id)}
-                      >
-                        <Play size={13} />
-                        Review proposal
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </section>
-          )}
-          <section className="section">
-            <div className="row">
-              <h3>Agent handoff</h3>
-              <span className="grow" />
-              <span className="tiny-badge">Rev {s.p.revision}</span>
-            </div>
-            <p className="subtext">
-              Give your AI editor the timeline, clip IDs and {open.length} open{' '}
-              {open.length === 1 ? 'comment' : 'comments'}. The handoff contains no media files.
-            </p>
-            <div className="row">
-              <button className="secondary grow" onClick={() => void copy()}>
-                {copied ? <Check size={15} /> : <Copy size={15} />}
-                {copied ? 'Copied' : 'Copy context'}
-              </button>
-              <IconButton
-                icon={Download}
-                label="Download agent handoff"
-                onClick={() => download('review-context.json', context())}
-              />
-            </div>
-            <button className="secondary" disabled={sampling} onClick={() => void saveSheet()}>
-              {sampling ? <Spinner /> : <Images size={15} />}
-              {sampling
-                ? 'Preparing frames…'
-                : markedFrames
-                  ? 'Download feedback frames'
-                  : 'Download contact sheet'}
-            </button>
-            {markedFrames > 24 && <p className="subtext">Includes the first 24 frames with open comments.</p>}
-          </section>
-          <section className="section">
-            <div className="row">
-              <h3>Apply edit batch</h3>
-              <span className="grow" />
-              <button className="small-link" onClick={example}>
-                Load example
-              </button>
-            </div>
-            <textarea
-              className="code-input"
-              aria-label="Edit batch JSON"
-              rows={7}
-              spellCheck={false}
-              value={value}
-              placeholder="Paste Cutline batch JSON…"
-              onChange={(e) => {
-                setError('')
-                setValue(e.target.value)
-              }}
-            />
-            {error && (
-              <div role="alert" className="alert">
-                {error}
-              </div>
-            )}
-            <button disabled={!value.trim()} onClick={preview} className="primary">
-              <Play size={15} />
-              Preview changes
-            </button>
-          </section>
-          <section className="section">
-            <div className="row">
-              <Terminal size={16} />
-              <h3>Connect an agent</h3>
-            </div>
-            <p className="subtext">
-              Use the local MCP server to inspect frames, propose edits, render and control the armed recorder.
-            </p>
-            {connected && (
-              <>
+        <section className="section">
+          <div className="row">
+            <h3>Proposals</h3>
+            <span className="grow" />
+            <span className="tiny-badge">{s.proposals.length} pending</span>
+          </div>
+          {s.proposals.map((p) => (
+            <div key={p.id} className="proposal-card">
+              <strong>{p.note}</strong>
+              <p className="subtext">
+                {p.author} · {ago(p.createdAt)} · {p.operations} {p.operations === 1 ? 'change' : 'changes'}
+              </p>
+              {s.p.revision !== p.revision && (
+                <p className="subtext">Based on an earlier revision. Request an updated proposal.</p>
+              )}
+              {declining === p.id ? (
+                <>
+                  <textarea
+                    rows={3}
+                    aria-label="Feedback for agent"
+                    value={message}
+                    maxLength={5000}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="What should change?"
+                  />
+                  <div className="row">
+                    <button className="ghost compact" onClick={() => decline('')}>
+                      Cancel
+                    </button>
+                    <button
+                      className="secondary grow compact"
+                      disabled={s.saving}
+                      onClick={() => void decide(p.id, 'decline')}
+                    >
+                      Decline proposal
+                    </button>
+                  </div>
+                </>
+              ) : (
                 <div className="row">
-                  <span className="subtext">Require review · disable recording</span>
-                  <span className="grow" />
-                  <Toggle label="Proposals only" on={limited} onChange={limit} />
+                  <button
+                    className="secondary compact"
+                    onClick={() => {
+                      decline(p.id)
+                      setMessage('')
+                    }}
+                  >
+                    Decline
+                  </button>
+                  <button
+                    className="primary grow compact"
+                    disabled={s.p.revision !== p.revision}
+                    onClick={() => void reviewProposal(p.id)}
+                  >
+                    <Play size={13} />
+                    Review proposal
+                  </button>
                 </div>
-                <button
-                  className="secondary"
-                  onClick={() =>
-                    void copyText(JSON.stringify({ mcpServers: { cutline: connected } }, null, 2))
-                      .then(() => s.toast('MCP configuration copied'))
-                      .catch(s.fail)
-                  }
-                >
-                  <Copy size={15} />
-                  Copy MCP configuration
-                </button>
-                <details>
-                  <summary className="small-link">Show command</summary>
-                  <pre className="code-block">{command}</pre>
-                </details>
-              </>
-            )}
-            <a href="/api/schema" download="batch.schema.json" className="small-link">
-              <FileJson2 size={15} />
-              Download batch schema
-            </a>
-          </section>
-        </>
+              )}
+            </div>
+          ))}
+        </section>
       )}
     </div>
   )

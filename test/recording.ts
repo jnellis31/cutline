@@ -238,7 +238,8 @@ async function singleVideo(page: Page, output: string) {
     '-i',
     file,
     '-vf',
-    'scale=in_range=pc:in_color_matrix=bt709',
+    // Chrome can encode the canvas with either full or limited range.
+    'scale=in_range=auto:in_color_matrix=bt709',
     '-frames:v',
     '1',
     '-f',
