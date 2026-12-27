@@ -71,7 +71,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENFNEQ2NDNERTE4NjRGMTIKUldRU1Q0YmhQV1JOemcvRWR0aWxBZVRFRU1ybEQrRmpPaVZOT1V5R0JVUDdWU1FRR2VUSDdwUU4K",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFCNEYyOTA1RjQ1QzI0OEUKUldTT0pGejBCU2xQRzEvRHZ5TStQdzVCQ0doc0wyUVdObm5uZWZNckRFVmFibXpPb1VVeUl1clMK",
       "requireSignedVersion": true,
       "endpoints": [
         "https://github.com/jnellis31/cutline/releases/latest/download/latest.json"

@@ -25,9 +25,9 @@ Choose **x64** for a 64-bit Intel or AMD system, or **arm64** for a 64-bit ARM s
 
 ## Update Cutline
 
-For 1.1 and older, install the latest desktop version once using the steps above. Quit Cutline first. On Mac, drag the new app into **Applications** and choose **Replace**. Launch the installed copy after ejecting the disk image. Desktop projects and preferences live in a separate folder.
+**For 1.2 and older, install 1.3 or later manually once** using the steps above. The signing key changed in 1.3, so version 1.2 cannot verify the new packages. Quit Cutline first. On Mac, drag the new app into **Applications** and choose **Replace**. Launch the installed copy after ejecting the disk image. Desktop projects and preferences live in a separate folder.
 
-1. In version 1.2 or later, open the **project name → Check for Updates…** menu. It shows your installed version. On Mac you can also use **Cutline → Check for Updates…**. On Windows and Linux use **Help → Check for Updates…**.
+1. In version 1.3 or later, open the **project name → Check for Updates…** menu. It shows your installed version. On Mac you can also use **Cutline → Check for Updates…**. On Windows and Linux use **Help → Check for Updates…**.
 2. If a newer version is available, save unfinished drafts and choose **Update and Restart**. Choose **Later** to leave the installation unchanged. Finish any recording, export or file transfer first. If one starts during download, Cutline cancels the installation so you can check again afterwards.
 3. Keep Cutline open while it downloads and verifies the package. Your operating system may ask for installation permission. Cutline reopens after a successful update. If the check or download fails, you can keep editing and try again later.
 

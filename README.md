@@ -1,6 +1,6 @@
 # Cutline
 
-[Download Studio and Recorder](https://github.com/jnellis31/cutline/releases/latest) · [Standalone recorder](https://github.com/jnellis31/cutline/releases/latest/download/Cutline-Recorder.html) · [Download the 65-second tour](https://github.com/jnellis31/cutline/releases/latest/download/Cutline-tour.mp4)
+[Download Studio and Recorder](https://github.com/jnellis31/cutline/releases/latest) · [Standalone recorder](https://github.com/jnellis31/cutline/releases/latest/download/Cutline-Recorder.html) · [Download the 65-second tour](https://github.com/jnellis31/cutline/releases/download/v1.2.0/Cutline-tour.mp4)
 
 Cutline is a local video editor, screen recorder and review workspace. Connect a local MCP client to watch an agent edit your project live. Reviewers can watch the cut, draw on frames, compare proposals and return feedback. There is no built-in language model or external account requirement. Connect the agent you choose.
 
@@ -16,7 +16,7 @@ Cutline is a local video editor, screen recorder and review workspace. Connect a
 - **Windows** — Run **Cutline-windows-x64-setup.exe** and open **Cutline** in Start.
 - **Linux** — Install the **.deb** or **.rpm** for your processor in the system package manager.
 
-Starting with 1.2, choose **Check for Updates…** from the project name menu to install a newer desktop release. The app asks before updating and verifies the signed package. Earlier versions need one manual upgrade. The installers still lack Apple notarization and Windows publisher signing. [Desktop setup and migration](docs/DESKTOP.md) covers first launch, updates, moving projects and local builds.
+**Upgrading from 1.2 or earlier?** Install 1.3 or later manually once. Cutline changed its update signing key in 1.3. After that, choose **Check for Updates…** from the project name menu. The app asks before updating and verifies the signed package. The installers still lack Apple notarization and Windows publisher signing. [Desktop setup and migration](docs/DESKTOP.md) covers first launch, updates, moving projects and local builds.
 
 ### Portable edition
 
